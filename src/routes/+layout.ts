@@ -1,3 +1,4 @@
+import { listSetlists, SETLISTS_DEPENDENCY } from "$lib/db/setlists";
 import { listSongs, SONGS_DEPENDENCY } from "$lib/db/songs";
 import type { LayoutLoad } from "./$types";
 
@@ -6,6 +7,7 @@ export const ssr = false;
 export const prerender = false;
 
 export const load: LayoutLoad = async ({ depends }) => {
-  depends(SONGS_DEPENDENCY);
-  return { songs: await listSongs() };
+  depends(SONGS_DEPENDENCY, SETLISTS_DEPENDENCY);
+  const [songs, setlists] = await Promise.all([listSongs(), listSetlists()]);
+  return { songs, setlists };
 };

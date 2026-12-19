@@ -31,7 +31,11 @@ export function createSingAlong({ song, currentTime, karaoke }: Input) {
   const isSynced = $derived(stamps.size > 0);
   const stampedLines = $derived(new Set(stamps.keys()));
 
-  let manualLine = $state<number | null>(null);
+  // A writable derived: hand-stepping overrides it, and a new song starts it over.
+  let manualLine = $derived.by<number | null>(() => {
+    void song().id;
+    return null;
+  });
 
   const lead = $derived(karaoke() ? KARAOKE_LEAD : 0);
   const activeLine = $derived(isSynced ? activeLineAt(events, currentTime() + lead) : manualLine);

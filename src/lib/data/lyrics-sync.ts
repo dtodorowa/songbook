@@ -97,3 +97,39 @@ export function activeLineAt(events: ResolvedEvent[], t: number): number | null 
 export function hasLineEvents(events: SyncEvent[] | null | undefined): boolean {
   return !!events && events.some((event) => event.kind === "line");
 }
+
+/** Absolute video seconds bracketing the lines a sync stamps. */
+export type SungWindow = { from: number; to: number };
+
+// A beat of run-up so the pickup into the first line isn't clipped, and a little
+// ring-out after the last one.
+const SUNG_LEAD_SECONDS = 2;
+const SUNG_TAIL_SECONDS = 1;
+// How long the last line is held when nothing is stamped after it, and the most a
+// late silence marker may stretch it.
+const LAST_LINE_SECONDS = 6;
+const LAST_LINE_MAX_SECONDS = 10;
+
+/**
+ * The part of a video the stamped lines cover, padded a touch either side: the
+ * sung bit, without the instrumental intro and outro. Ported from tandabase. The
+ * last line ends at whatever event follows it (usually a silence), capped so a
+ * stray late stamp can't drag the whole coda in. Null when nothing is stamped.
+ */
+export function sungWindow(events: readonly SyncEvent[]): SungWindow | null {
+  const lineTimes = events
+    .filter((event) => event.kind === "line")
+    .map((event) => event.t)
+    .sort((a, b) => a - b);
+  if (!lineTimes.length) return null;
+  const first = lineTimes[0];
+  const last = lineTimes[lineTimes.length - 1];
+  const later = events.map((event) => event.t).filter((t) => t > last);
+  const lastLineEnd = later.length
+    ? Math.min(Math.min(...later), last + LAST_LINE_MAX_SECONDS)
+    : last + LAST_LINE_SECONDS;
+  return {
+    from: Math.max(0, Math.floor(first - SUNG_LEAD_SECONDS)),
+    to: Math.ceil(lastLineEnd + SUNG_TAIL_SECONDS),
+  };
+}

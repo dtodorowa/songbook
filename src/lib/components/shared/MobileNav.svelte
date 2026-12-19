@@ -14,7 +14,7 @@
 <nav
   data-tabbar
   aria-label="Main"
-  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:hidden print:hidden"
+  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-card pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:hidden print:hidden"
 >
   {#each NAV_LINKS as link (link.href)}
     {@const active = isTabActive(link.href, page.url)}

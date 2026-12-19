@@ -2,7 +2,7 @@
 
 A music library that lives in your browser. Save songs as YouTube links, add their lyrics, tap the lyrics in time once, and from then on they follow the video so you can sing along. Each song also keeps notes on how to play it: key, capo, tempo, chords.
 
-Quick demo. There is no server and no account. Songs are stored in the browser's IndexedDB, so they stay on the machine you added them on. The Backup page saves them to a JSON file and restores from one.
+Quick demo. There is no server and no account. Songs are stored in the browser's IndexedDB, so they stay on the machine you added them on. The Backup page saves them, with your setlists, to a JSON file and restores from one.
 
 <img width="1464" height="604" alt="image" src="https://github.com/user-attachments/assets/741471e2-33ea-4509-9c79-b37d6c026873" />
 
@@ -11,7 +11,8 @@ Quick demo. There is no server and no account. Songs are stored in the browser's
 - **Add a song** from any YouTube link (watch, youtu.be, Shorts, Music). The title and artist fill in from the video.
 - **Categories** you type yourself. Filter the library by category, or search titles, artists and lyrics.
 - **Sync the lyrics**: play the song and press Enter as each line starts. Mark instrumental gaps with S, nudge any stamp by a tenth of a second, and shift the whole take if you tapped late.
-- **Sing**: the lyrics light up as the video plays. Fullscreen karaoke shows the current line and the next, with a countdown through instrumental breaks. Sing along in the nav opens it on a random synced song.
+- **Sing**: the lyrics light up as the video plays. Fullscreen karaoke holds the current line and the next in two fixed spots, lighting each in place, with a countdown bar through instrumental breaks. Sing along in the nav opens it on a random synced song.
+- **Setlists**: put songs in the order you want to sing them and play the run in fullscreen karaoke. Each synced song plays only its sung part, from just before the first line to just after the last, and hands over to the next with a title card and a quick fade. Songs that aren't synced yet play in full.
 - **How to play it**: key, capo, tempo, a chord chart and free notes. With a capo set, it tells you which chord shapes to play.
 
 The sync editor, karaoke screen and visual design come from [tandabase](https://tandabase.com).

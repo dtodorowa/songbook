@@ -5,6 +5,7 @@
   import Card from "$lib/components/shared/Card.svelte";
   import PageColumn from "$lib/components/shared/PageColumn.svelte";
   import PageHeader from "$lib/components/shared/PageHeader.svelte";
+  import { importSetlists, SETLISTS_DEPENDENCY } from "$lib/db/setlists";
   import { importSongs, SONGS_DEPENDENCY } from "$lib/db/songs";
   import { backupFileName, buildBackup, parseBackup } from "$lib/utils/backup";
   import type { PageData } from "./$types";
@@ -18,13 +19,23 @@
 
   function download() {
     const now = new Date();
-    const json = JSON.stringify(buildBackup(data.songs, now.getTime()), null, 2);
+    const json = JSON.stringify(buildBackup(data.songs, data.setlists, now.getTime()), null, 2);
     const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = backupFileName(now);
     link.click();
     URL.revokeObjectURL(url);
+  }
+
+  function count(amount: number, singular: string, plural: string): string {
+    return `${amount} ${amount === 1 ? singular : plural}`;
+  }
+
+  function restoredMessage(songCount: number, setlistCount: number): string {
+    const songs = count(songCount, "song", "songs");
+    if (!setlistCount) return `Restored ${songs}.`;
+    return `Restored ${songs} and ${count(setlistCount, "setlist", "setlists")}.`;
   }
 
   async function restore(event: Event) {
@@ -40,8 +51,9 @@
       return;
     }
     await importSongs(parsed.songs);
-    await invalidate(SONGS_DEPENDENCY);
-    message = `Restored ${parsed.songs.length} ${parsed.songs.length === 1 ? "song" : "songs"}.`;
+    await importSetlists(parsed.setlists);
+    await Promise.all([invalidate(SONGS_DEPENDENCY), invalidate(SETLISTS_DEPENDENCY)]);
+    message = restoredMessage(parsed.songs.length, parsed.setlists.length);
   }
 </script>
 
@@ -57,7 +69,7 @@
     <Card class="flex flex-col gap-3 p-5">
       <h2 class="m-0 font-serif text-xl text-ink">Save a backup</h2>
       <p class="m-0 flex-1 text-base text-ink-muted">
-        Every song, with its lyrics, sync and playing notes, in one file.
+        Every song, with its lyrics, sync and playing notes, and your setlists, in one file.
       </p>
       <div>
         <Button onclick={download} disabled={!data.songs.length}>
@@ -71,7 +83,8 @@
     <Card class="flex flex-col gap-3 p-5">
       <h2 class="m-0 font-serif text-xl text-ink">Restore</h2>
       <p class="m-0 flex-1 text-base text-ink-muted">
-        Adds the songs from a backup file. A song already here is replaced by its copy in the file.
+        Adds the songs and setlists from a backup file. One already here is replaced by its copy in
+        the file.
       </p>
       <div>
         <Button variant="outline" onclick={() => fileInput?.click()}>

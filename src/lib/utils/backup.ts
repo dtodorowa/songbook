@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Setlist } from "$lib/data/setlist";
 import type { Song } from "$lib/data/song";
 
 const syncEventSchema = z.union([
@@ -30,20 +31,30 @@ const songSchema = z.object({
   lastPlayedAt: z.number().nullable().default(null),
 });
 
+const setlistSchema = z.object({
+  id: z.string().min(1),
+  title: z.string(),
+  songIds: z.array(z.string()).default([]),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+
 const backupSchema = z.object({
   app: z.literal("songbook"),
   version: z.literal(1),
   exportedAt: z.number(),
   songs: z.array(songSchema),
+  setlists: z.array(setlistSchema).default([]),
 });
 
 export type Backup = z.infer<typeof backupSchema>;
 
-export function buildBackup(songs: Song[], now: number): Backup {
-  return { app: "songbook", version: 1, exportedAt: now, songs };
+export function buildBackup(songs: Song[], setlists: Setlist[], now: number): Backup {
+  return { app: "songbook", version: 1, exportedAt: now, songs, setlists };
 }
 
-export type ParsedBackup = { ok: true; songs: Song[] } | { ok: false; error: string };
+export type ParsedBackup =
+  { ok: true; songs: Song[]; setlists: Setlist[] } | { ok: false; error: string };
 
 /** Read a backup file's text. Fields added after a backup was made fall back to defaults. */
 export function parseBackup(text: string): ParsedBackup {
@@ -55,7 +66,7 @@ export function parseBackup(text: string): ParsedBackup {
   }
   const result = backupSchema.safeParse(json);
   if (!result.success) return { ok: false, error: "That file isn't a songbook backup." };
-  return { ok: true, songs: result.data.songs };
+  return { ok: true, songs: result.data.songs, setlists: result.data.setlists };
 }
 
 export function backupFileName(now: Date): string {

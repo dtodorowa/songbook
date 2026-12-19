@@ -1,12 +1,9 @@
-import Dexie, { type EntityTable } from "dexie";
 import type { SyncEvent } from "$lib/data/lyrics-sync";
 import type { Song, SongDraft } from "$lib/data/song";
+import { db } from "./database";
 
 /** The cache key every load that reads the library declares, and every write invalidates. */
 export const SONGS_DEPENDENCY = "songbook:songs";
-
-const db = new Dexie("songbook") as Dexie & { songs: EntityTable<Song, "id"> };
-db.version(1).stores({ songs: "id, title, artist, *categories, createdAt" });
 
 export function listSongs(): Promise<Song[]> {
   return db.songs.toArray();

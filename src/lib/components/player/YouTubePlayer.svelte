@@ -8,6 +8,10 @@
   type Props = {
     youtubeId: string;
     class?: string;
+    /** Seconds to open the first video at. */
+    start?: number;
+    /** Play as soon as the player is ready, for a run the user already started. */
+    autoplay?: boolean;
     currentTime?: number;
     duration?: number;
     playing?: boolean;
@@ -18,7 +22,12 @@
     /** Jump without changing play/pause, for dragging a scrubber. */
     scrub?: (seconds: number) => void;
     setRate?: (rate: number) => void;
+    /** 0 to 100. */
+    setVolume?: (volume: number) => void;
+    /** Swap to another video in the same iframe and play it from `startSeconds`. */
+    load?: (youtubeId: string, startSeconds: number) => void;
     onPlay?: () => void;
+    onEnd?: () => void;
   };
 
   // The controls are published in onMount: a $bindable fallback only reaches a
@@ -27,6 +36,8 @@
   let {
     youtubeId,
     class: className = "",
+    start = 0,
+    autoplay = false,
     currentTime = $bindable(0),
     duration = $bindable(0),
     playing = $bindable(false),
@@ -35,7 +46,10 @@
     seekTo = $bindable(() => {}),
     scrub = $bindable(() => {}),
     setRate = $bindable(() => {}),
+    setVolume = $bindable(() => {}),
+    load = $bindable(() => {}),
     onPlay,
+    onEnd,
   }: Props = $props();
   /* eslint-enable no-useless-assignment */
 
@@ -72,6 +86,7 @@
       playing = false;
       stopTick();
       currentTime = player?.getCurrentTime?.() ?? currentTime;
+      if (event.data === states.ENDED) onEnd?.();
     }
   }
 
@@ -99,6 +114,12 @@
         currentTime = seconds;
       });
     setRate = (rate) => safely(() => player?.setPlaybackRate?.(rate));
+    setVolume = (volume) => safely(() => player?.setVolume?.(volume));
+    load = (nextId, startSeconds) =>
+      safely(() => {
+        player?.loadVideoById?.({ videoId: nextId, startSeconds });
+        currentTime = startSeconds;
+      });
 
     loadYouTubeIframeAPI().then((api) => {
       if (!document.getElementById(mountId)) return;
@@ -106,9 +127,18 @@
         height: "100%",
         width: "100%",
         videoId: youtubeId,
-        playerVars: { controls: 1, rel: 0, playsinline: 1, iv_load_policy: 3 },
+        playerVars: {
+          controls: 1,
+          rel: 0,
+          playsinline: 1,
+          iv_load_policy: 3,
+          start: Math.floor(start),
+        },
         events: {
-          onReady: () => (duration = player?.getDuration?.() || 0),
+          onReady: () => {
+            duration = player?.getDuration?.() || 0;
+            if (autoplay) safely(() => player?.playVideo?.());
+          },
           onStateChange: handleStateChange,
         },
       });
