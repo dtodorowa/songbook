@@ -1,0 +1,61 @@
+{
+  "app": "songbook",
+  "version": 1,
+  "exportedAt": 1797678560794,
+  "songs": [
+    {
+      "id": "3d8bfc32-4a20-42e1-a24a-75a0398b72cb",
+      "title": "Do They Know It's Christmas?",
+      "artist": "Band Aid",
+      "youtubeId": "RH-xd5bPKTA",
+      "lyrics": "",
+      "syncEvents": [],
+      "syncHash": null,
+      "categories": ["cheesy xmas"],
+      "musicalKey": "",
+      "capo": null,
+      "tempo": null,
+      "chords": "",
+      "notes": "",
+      "createdAt": 1797678560794,
+      "updatedAt": 1797678560794,
+      "lastPlayedAt": null
+    },
+    {
+      "id": "44bdfdbd-a10f-48cc-8369-c71751298610",
+      "title": "Last Christmas",
+      "artist": "Wham!",
+      "youtubeId": "E8gmARGvPlI",
+      "lyrics": "",
+      "syncEvents": [],
+      "syncHash": null,
+      "categories": ["cheesy xmas"],
+      "musicalKey": "",
+      "capo": null,
+      "tempo": null,
+      "chords": "",
+      "notes": "",
+      "createdAt": 1797678560795,
+      "updatedAt": 1797678560795,
+      "lastPlayedAt": null
+    },
+    {
+      "id": "ae4428bc-717e-4967-b9a6-324a25028d77",
+      "title": "Rockin' Around the Christmas Tree",
+      "artist": "Brenda Lee",
+      "youtubeId": "1qYz7rfgLWE",
+      "lyrics": "",
+      "syncEvents": [],
+      "syncHash": null,
+      "categories": ["cheesy xmas"],
+      "musicalKey": "",
+      "capo": null,
+      "tempo": null,
+      "chords": "",
+      "notes": "",
+      "createdAt": 1797678560796,
+      "updatedAt": 1797678560796,
+      "lastPlayedAt": null
+    }
+  ]
+}
