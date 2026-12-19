@@ -1,5 +1,6 @@
 import type { SyncEvent } from "$lib/data/lyrics-sync";
 import type { Song, SongDraft } from "$lib/data/song";
+import { libraryFile } from "$lib/stores/libraryFile.svelte";
 import { db } from "./database";
 
 /** The cache key every load that reads the library declares, and every write invalidates. */
@@ -21,6 +22,7 @@ export async function createSong(draft: SongDraft): Promise<string> {
     updatedAt: now,
     lastPlayedAt: null,
   });
+  libraryFile.save();
   return id;
 }
 
@@ -32,25 +34,31 @@ export async function updateSong(song: Song, draft: SongDraft): Promise<void> {
     ...(videoChanged ? { syncEvents: [], syncHash: null } : {}),
     updatedAt: Date.now(),
   });
+  libraryFile.save();
 }
 
 export async function saveSync(id: string, events: SyncEvent[], hash: string): Promise<void> {
   await db.songs.update(id, { syncEvents: events, syncHash: hash, updatedAt: Date.now() });
+  libraryFile.save();
 }
 
 export async function clearSync(id: string): Promise<void> {
   await db.songs.update(id, { syncEvents: [], syncHash: null, updatedAt: Date.now() });
+  libraryFile.save();
 }
 
 export async function markPlayed(id: string): Promise<void> {
   await db.songs.update(id, { lastPlayedAt: Date.now() });
+  libraryFile.save();
 }
 
 export async function deleteSong(id: string): Promise<void> {
   await db.songs.delete(id);
+  libraryFile.save();
 }
 
 /** Restore a backup. Songs with the same id are replaced; everything else stays. */
 export async function importSongs(songs: Song[]): Promise<void> {
   await db.songs.bulkPut(songs);
+  libraryFile.save();
 }

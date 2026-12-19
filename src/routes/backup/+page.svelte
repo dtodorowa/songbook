@@ -3,6 +3,7 @@
   import { Download, Upload } from "lucide-svelte";
   import { Button } from "$lib/components/ui/button";
   import Card from "$lib/components/shared/Card.svelte";
+  import LibraryFileStatus from "$lib/components/shared/LibraryFileStatus.svelte";
   import PageColumn from "$lib/components/shared/PageColumn.svelte";
   import PageHeader from "$lib/components/shared/PageHeader.svelte";
   import { importSetlists, SETLISTS_DEPENDENCY } from "$lib/db/setlists";
@@ -62,10 +63,11 @@
 <PageColumn>
   <PageHeader
     title="Backup"
-    description="Your songs live in this browser only. Save a backup file now and then, and use it to move them to another browser or computer."
+    description="While the app runs with npm run dev, your songs are saved to a file in the project folder. A backup file is how you move them to another computer."
   />
 
   <div class="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
+    <div class="sm:col-span-2"><LibraryFileStatus /></div>
     <Card class="flex flex-col gap-3 p-5">
       <h2 class="m-0 font-serif text-xl text-ink">Save a backup</h2>
       <p class="m-0 flex-1 text-base text-ink-muted">

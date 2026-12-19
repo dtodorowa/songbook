@@ -3,3 +3,6 @@ node_modules
 build
 .DS_Store
 .env*
+
+# Your songs. Lyrics are copyrighted, and this repo is public.
+library

@@ -2,7 +2,7 @@
 
 A music library that lives in your browser. Save songs as YouTube links, add their lyrics, tap the lyrics in time once, and from then on they follow the video so you can sing along. Each song also keeps notes on how to play it: key, capo, tempo, chords.
 
-Quick demo. There is no server and no account. Songs are stored in the browser's IndexedDB, so they stay on the machine you added them on. The Backup page saves them, with your setlists, to a JSON file and restores from one.
+Quick demo. There is no account. While `npm run dev` runs, every change is saved to `library/songbook.json` in the project folder, so your songs don't depend on any one browser. The browser keeps a working copy in IndexedDB. The Backup page saves everything, setlists included, to a JSON file and restores from one. See [docs/library-file.md](docs/library-file.md).
 
 <img width="1464" height="604" alt="image" src="https://github.com/user-attachments/assets/741471e2-33ea-4509-9c79-b37d6c026873" />
 
