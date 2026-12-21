@@ -5,4 +5,5 @@ build
 .env*
 
 # Your songs. Lyrics are copyrighted, and this repo is public.
-library
+/library
+.vercel

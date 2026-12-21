@@ -63,7 +63,7 @@
 <PageColumn>
   <PageHeader
     title="Backup"
-    description="While the app runs with npm run dev, your songs are saved to a file in the project folder. A backup file is how you move them to another computer."
+    description="Your songs are saved to a library file: on disk while the app runs with npm run dev, online once it is deployed. A backup file is a copy you can keep anywhere."
   />
 
   <div class="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">

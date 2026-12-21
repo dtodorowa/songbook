@@ -23,3 +23,14 @@ Songs used to live only in the browser's IndexedDB, which is tied to one browser
 ```bash
 SONGBOOK_LIBRARY_FILE=~/Library/Mobile\ Documents/com~apple~CloudDocs/songbook.json npm run dev
 ```
+
+## Deployed on Vercel
+
+The deployed app has no disk, so `src/routes/api/library/+server.ts` answers the same `GET` and `PUT` from a private Vercel Blob store (`src/lib/server/library-blob.ts`): the library is `songbook.json`, with the same daily snapshots under `snapshots/`. In dev the Vite plugin answers first, so the server route only runs once deployed.
+
+The route needs two environment variables in the Vercel project:
+
+- `BLOB_READ_WRITE_TOKEN`, added for you when a Blob store is connected to the project.
+- `SONGBOOK_PASSPHRASE`, any phrase you choose. Without it anyone with the URL could read or replace the library.
+
+Each browser asks for the passphrase once, on the Backup page, and keeps it in `localStorage`. Until then it works from IndexedDB alone, and edits made meanwhile are merged in when it unlocks. The dev file and the Blob are separate copies; move songs between them with a backup file.

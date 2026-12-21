@@ -1,10 +1,10 @@
-import adapter from "@sveltejs/adapter-static";
+import adapter from "@sveltejs/adapter-vercel";
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
   kit: {
-    // Everything lives in the browser's IndexedDB, so the app is a pure SPA.
-    adapter: adapter({ fallback: "index.html" }),
+    // Pages render in the browser from IndexedDB; the only server code is /api/library.
+    adapter: adapter(),
   },
 };
 
