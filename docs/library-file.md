@@ -24,13 +24,23 @@ Songs used to live only in the browser's IndexedDB, which is tied to one browser
 SONGBOOK_LIBRARY_FILE=~/Library/Mobile\ Documents/com~apple~CloudDocs/songbook.json npm run dev
 ```
 
-## Deployed on Vercel
+## Shared through Upstash
 
-The deployed app has no disk, so `src/routes/api/library/+server.ts` answers the same `GET` and `PUT` from a private Vercel Blob store (`src/lib/server/library-blob.ts`): the library is `songbook.json`, with the same daily snapshots under `snapshots/`. In dev the Vite plugin answers first, so the server route only runs once deployed.
+Deployed, there is no disk, so `src/routes/api/library/+server.ts` answers the same `GET` and `PUT` from Upstash Redis (`src/lib/server/library-redis.ts`). Every device and browser reads and writes that one copy.
 
-The route needs two environment variables in the Vercel project:
+- Each save bumps a revision. An open, visible tab asks `GET /api/library?since=<revision>` every 5 seconds and when it comes back into view, and adopts the new library when it changed. That is how a change on your phone shows up on your laptop without a reload.
+- A save names the revision it was based on (`If-Match`). If another device saved in between, the server answers `409` with the latest library; the browser merges the two and saves again.
+- The day's first save keeps the previous copy under `songbook:snapshot:YYYY-MM-DD` for 30 days.
 
-- `BLOB_READ_WRITE_TOKEN`, added for you when a Blob store is connected to the project.
+The route needs these environment variables in the Vercel project:
+
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or the `KV_REST_API_URL` and `KV_REST_API_TOKEN` pair), added for you when an Upstash Redis store is connected to the project under Storage.
 - `SONGBOOK_PASSPHRASE`, any phrase you choose. Without it anyone with the URL could read or replace the library.
 
-Each browser asks for the passphrase once, on the Backup page, and keeps it in `localStorage`. Until then it works from IndexedDB alone, and edits made meanwhile are merged in when it unlocks. The dev file and the Blob are separate copies; move songs between them with a backup file.
+Each browser asks for the passphrase once, on the Backup page, and keeps it in `localStorage`. Until then it works from IndexedDB alone, and edits made meanwhile are merged in when it unlocks.
+
+### In dev
+
+Pull the variables with `vercel env pull .env.local` and `npm run dev` uses the same Upstash library as the deployed app: the Vite plugin steps aside whenever an Upstash URL is set. Without them, dev keeps the file on disk described above, a separate copy you move with a backup file.
+
+Polling costs one Redis command and one function call per open tab every 5 seconds, only while the tab is visible. That fits the free tiers for one person's devices.

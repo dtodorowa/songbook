@@ -28,7 +28,7 @@
 <Card class="flex items-start gap-4 p-5">
   <HardDrive class="mt-0.5 h-5 w-5 shrink-0 text-ink-muted" />
   <div class="flex min-w-0 flex-1 flex-col gap-1">
-    <h2 class="m-0 font-serif text-xl text-ink">Library file</h2>
+    <h2 class="m-0 font-serif text-xl text-ink">Library</h2>
     {#if libraryFile.status === "unavailable"}
       <p class="m-0 text-base text-ink-muted">
         Not connected, so your songs are only in this browser. Run the app with
@@ -36,8 +36,8 @@
       </p>
     {:else if libraryFile.status === "locked"}
       <p class="m-0 text-base text-ink-muted">
-        Your songs are only in this browser for now. Enter the passphrase to sync them with the
-        library online.
+        Your songs are only in this browser for now. Enter the passphrase to share them with your
+        other devices.
       </p>
       <form onsubmit={unlock} class="mt-2 flex flex-wrap items-end gap-3">
         <Field
@@ -68,6 +68,9 @@
       <p class="m-0 text-base break-all text-ink-muted">
         Every change is saved to <code class="font-mono text-ink">{libraryFile.path}</code>, so your
         songs don't depend on this browser.
+        {#if libraryFile.live}
+          Changes from your other devices show up here within a few seconds.
+        {/if}
       </p>
       <p class="m-0 flex items-center gap-2 text-sm text-ink-muted" role="status">
         {#if libraryFile.status === "saved"}
