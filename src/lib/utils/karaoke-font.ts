@@ -16,10 +16,7 @@ export function parseKaraokeFont(saved: string | null): KaraokeFont {
   return KARAOKE_FONTS.find((font) => font === saved) ?? DEFAULT_KARAOKE_FONT;
 }
 
-/**
- * An inline style, because Christmas mode's Comic Sans rule outranks utility classes.
- * Lobster has no bold, so synthesis is off to stop the browser smearing a fake one.
- */
+/** Lobster has no bold, so synthesis is off to stop the browser smearing a fake one. */
 export function karaokeFontStyle(font: KaraokeFont): string {
   const { family, letterSpacing } = KARAOKE_FONT_FACES[font];
   return `font-family: ${family}; letter-spacing: ${letterSpacing}; font-synthesis: none;`;

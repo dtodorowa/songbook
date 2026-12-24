@@ -309,21 +309,12 @@ html.sidebar-collapsed:has([data-sidebar]) {
   }
 }
 
-/* Christmas mode (stores/xmas.svelte.ts). Deliberately too much: Comic Sans, a green
-   canvas, candy-stripe headings, and room at the top for the lights and the banner. */
+/* Christmas mode (stores/xmas.svelte.ts). Deliberately too much: a green canvas,
+   candy-stripe headings, and room at the top for the lights and the banner. */
 html.xmas {
   --canvas: 140 65% 16%;
   --brand: 355 85% 52%;
   --xmas-top: 2.25rem;
-}
-html.xmas body,
-html.xmas .font-serif,
-html.xmas h1,
-html.xmas h2,
-html.xmas h3,
-html.xmas h4 {
-  font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive;
-  letter-spacing: 0;
 }
 html.xmas h1,
 html.xmas h2 {
