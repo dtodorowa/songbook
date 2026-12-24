@@ -2,6 +2,7 @@
   import type { Setlist } from "$lib/data/setlist";
   import type { Song } from "$lib/data/song";
   import SongArt from "$lib/components/songs/SongArt.svelte";
+  import { videoLengthsState } from "$lib/stores/videoLengths.svelte";
   import { cn } from "$lib/utils";
   import { PAGE_ROW_INSET, ROW_HOVER, rowStripe } from "$lib/utils/row-stripe";
   import { formatDuration, runSeconds, setlistEntries } from "$lib/utils/setlist";
@@ -9,8 +10,8 @@
   type Props = { setlist: Setlist; songs: Song[]; index: number };
   let { setlist, songs, index }: Props = $props();
 
-  const entries = $derived(setlistEntries(setlist.songIds, songs));
-  const seconds = $derived(runSeconds(entries));
+  const entries = $derived(setlistEntries(setlist.songIds, songs, setlist.ranges));
+  const seconds = $derived(runSeconds(entries, videoLengthsState.byId));
   const summary = $derived.by(() => {
     const count = `${entries.length} ${entries.length === 1 ? "song" : "songs"}`;
     if (!entries.length || seconds == null) return count;

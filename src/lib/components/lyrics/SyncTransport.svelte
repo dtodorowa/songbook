@@ -8,15 +8,11 @@
     currentTime: number;
     duration: number;
     playing: boolean;
-    speed: number;
-    speeds: number[];
     onTogglePlay: () => void;
     onScrub: (seconds: number) => void;
-    onSpeed: (speed: number) => void;
   };
 
-  let { currentTime, duration, playing, speed, speeds, onTogglePlay, onScrub, onSpeed }: Props =
-    $props();
+  let { currentTime, duration, playing, onTogglePlay, onScrub }: Props = $props();
 
   let seekBar = $state<HTMLElement | null>(null);
   let seeking = $state(false);
@@ -66,7 +62,7 @@
   }
 </script>
 
-<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+<div class="flex min-w-0 flex-1 items-center gap-3">
   <button
     onclick={onTogglePlay}
     aria-label={playing ? "Pause" : "Play"}
@@ -82,8 +78,8 @@
     {/if}
   </button>
 
-  <div class="flex min-w-0 flex-1 basis-48 items-center gap-2">
-    <span class="w-14 shrink-0 text-right font-sans text-sm text-ink-muted tabular-nums">
+  <div class="flex min-w-0 flex-1 items-center gap-2">
+    <span class="w-12 shrink-0 text-right sm:w-14 font-sans text-sm text-ink-muted tabular-nums">
       {formatSyncTime(currentTime)}
     </span>
     <div
@@ -116,30 +112,8 @@
         style="left: {displayRatio * 100}%"
       ></div>
     </div>
-    <span class="w-14 shrink-0 font-sans text-sm text-ink-muted tabular-nums">
+    <span class="hidden w-14 shrink-0 font-sans text-sm text-ink-muted tabular-nums sm:block">
       {formatSyncTime(duration)}
     </span>
-  </div>
-
-  <div
-    role="group"
-    aria-label="Playback speed"
-    class="flex shrink-0 rounded-lg bg-ink/[0.06] p-0.5"
-  >
-    {#each speeds as option (option)}
-      <button
-        onclick={() => onSpeed(option)}
-        aria-pressed={speed === option}
-        class={cn(
-          "cursor-pointer rounded-lg border-none px-2.5 py-1.5 font-sans text-sm font-medium tabular-nums",
-          PRESS,
-          speed === option
-            ? "bg-accent-purple text-surface"
-            : "bg-transparent text-ink-muted hover:text-ink"
-        )}
-      >
-        {option}×
-      </button>
-    {/each}
   </div>
 </div>

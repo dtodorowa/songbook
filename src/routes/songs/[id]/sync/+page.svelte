@@ -6,7 +6,7 @@
   import PageHeader from "$lib/components/shared/PageHeader.svelte";
   import { Button } from "$lib/components/ui/button";
   import LyricsSyncEditor from "$lib/components/lyrics/LyricsSyncEditor.svelte";
-  import { hashLyrics, lyricLines, type SyncEvent } from "$lib/data/lyrics-sync";
+  import { currentEvents, lyricLines, type SyncEvent } from "$lib/data/lyrics-sync";
   import { isSynced } from "$lib/data/song";
   import { clearSync, saveSync, SONGS_DEPENDENCY } from "$lib/db/songs";
   import type { PageData } from "./$types";
@@ -15,6 +15,9 @@
   let { data }: Props = $props();
 
   const lines = $derived(lyricLines(data.song.lyrics));
+  const initialEvents = $derived(
+    currentEvents({ lyricsHash: data.song.syncHash ?? "", events: data.song.syncEvents }, lines)
+  );
   const songHref = $derived(`/songs/${data.song.id}`);
 
   async function backToSong() {
@@ -22,9 +25,9 @@
     await goto(songHref);
   }
 
-  async function save(events: SyncEvent[]) {
-    await saveSync(data.song.id, events, hashLyrics(lines));
-    await backToSong();
+  async function save(events: SyncEvent[], lyrics: string) {
+    await saveSync(data.song.id, events, lyrics);
+    await invalidate(SONGS_DEPENDENCY);
   }
 
   async function remove() {
@@ -39,19 +42,19 @@
   <BackLink href={songHref} label={data.song.title} />
   <PageHeader
     title="Sync lyrics"
-    description="Play the song and tap each line as it starts. It takes one listen."
+    description="Play the song and tap each line as it starts. Every change is saved as you go."
     class="mt-4 mb-6"
   />
   {#if lines.length}
     {#key data.song.id}
       <LyricsSyncEditor
         videoId={data.song.youtubeId}
-        {lines}
-        initialEvents={data.song.syncEvents}
+        lyrics={data.song.lyrics}
+        {initialEvents}
         hasExisting={isSynced(data.song)}
         onSave={save}
         onDelete={remove}
-        onCancel={() => goto(songHref)}
+        onDone={() => goto(songHref)}
       />
     {/key}
   {:else}

@@ -9,10 +9,19 @@
     title: string;
     description: string;
     ondelete: () => Promise<void>;
+    open?: boolean;
+    /** Off when something else, such as a menu, opens it. */
+    hasTrigger?: boolean;
   };
-  let { thing, title, description, ondelete }: Props = $props();
+  let {
+    thing,
+    title,
+    description,
+    ondelete,
+    open = $bindable(false),
+    hasTrigger = true,
+  }: Props = $props();
 
-  let open = $state(false);
   let deleting = $state(false);
 
   async function confirm() {
@@ -27,19 +36,21 @@
 </script>
 
 <Dialog.Root bind:open>
-  <Dialog.Trigger>
-    {#snippet child({ props })}
-      <Button
-        {...props}
-        variant="ghost"
-        iconOnly
-        aria-label="Delete {thing}"
-        title="Delete {thing}"
-      >
-        <Trash2 class="h-4.5 w-4.5" />
-      </Button>
-    {/snippet}
-  </Dialog.Trigger>
+  {#if hasTrigger}
+    <Dialog.Trigger>
+      {#snippet child({ props })}
+        <Button
+          {...props}
+          variant="ghost"
+          iconOnly
+          aria-label="Delete {thing}"
+          title="Delete {thing}"
+        >
+          <Trash2 class="h-4.5 w-4.5" />
+        </Button>
+      {/snippet}
+    </Dialog.Trigger>
+  {/if}
   <Dialog.Content class="bg-card">
     <Dialog.Header>
       <Dialog.Title>Delete {title}?</Dialog.Title>

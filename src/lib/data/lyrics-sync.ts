@@ -4,11 +4,20 @@
 // instrumental gap is a `silence` event. Each line event also carries its text, so a
 // sync survives the lyrics being edited afterwards (see `resolveSync`).
 
-import { foldAlnum, hashLines } from "$lib/utils/fold";
+import { alignLines } from "$lib/utils/align-lines";
+import { hashLines } from "$lib/utils/fold";
 
 /** `t` is absolute video seconds, the same clock the YouTube player reports. */
 export type SyncEvent =
-  { kind: "line"; lineIndex: number; lineText: string; t: number } | { kind: "silence"; t: number };
+  | {
+      kind: "line";
+      lineIndex: number;
+      lineText: string;
+      t: number;
+      /** Another voice over the line above, which stays lit when this one starts. */
+      together?: boolean;
+    }
+  | { kind: "silence"; t: number };
 
 export type LyricsSync = {
   /** Hash of the lyric lines the sync was captured against. */
@@ -28,57 +37,61 @@ export function hashLyrics(lines: string[]): string {
   return hashLines(lines);
 }
 
-/** An event resolved against the current lyrics: null means silence or an edited-away line. */
-export type ResolvedEvent = { t: number; lineIndex: number | null };
+/** An event resolved against the current lyrics: null means silence. */
+export type ResolvedEvent = { t: number; lineIndex: number | null; together?: boolean };
 
-export type ResolvedSync = {
-  events: ResolvedEvent[];
-  /** Line events that no longer match any current line. */
-  stale: number;
-};
+/** Move each timing to where its line is now. Timings of deleted lines are dropped. */
+export function realignEvents(
+  events: SyncEvent[],
+  previousLines: string[],
+  lines: string[]
+): SyncEvent[] {
+  const aligned = alignLines(previousLines, lines);
+  return events.flatMap((event): SyncEvent[] => {
+    if (event.kind === "silence") return [event];
+    const lineIndex = aligned[event.lineIndex];
+    if (lineIndex == null) return [];
+    return [{ ...event, lineIndex, lineText: lines[lineIndex] }];
+  });
+}
+
+/** The lines a sync was captured against, as far as its events remember them. */
+function capturedLines(events: SyncEvent[]): string[] {
+  const lines: string[] = [];
+  for (const event of events) {
+    if (event.kind === "line") lines[event.lineIndex] = event.lineText;
+  }
+  return Array.from(lines, (text) => text ?? "");
+}
 
 /**
- * Resolve a stored sync against the lyrics as they are now. While the hash still
- * matches, the stored indices are trusted. After an edit, each line event is
- * re-aligned by its text, preferring the match nearest its original index.
+ * A stored sync's events, pointing into the lyrics as they are now. While the hash
+ * matches, the stored indices are trusted over the stored text.
  */
-export function resolveSync(sync: LyricsSync, currentLines: string[]): ResolvedSync {
-  const fast = hashLyrics(currentLines) === sync.lyricsHash;
-  const folded = fast ? [] : currentLines.map(foldAlnum);
+export function currentEvents(sync: LyricsSync, lines: string[]): SyncEvent[] {
+  const unchanged = hashLyrics(lines) === sync.lyricsHash;
+  return realignEvents(sync.events, unchanged ? lines : capturedLines(sync.events), lines);
+}
 
-  let stale = 0;
-  const events: ResolvedEvent[] = sync.events.map((event) => {
-    if (event.kind === "silence") return { t: event.t, lineIndex: null };
+/** Carry a sync over a lyrics edit, so only new lines are left without a timing. */
+export function syncAfterEdit(
+  sync: LyricsSync,
+  previousLines: string[],
+  lines: string[]
+): LyricsSync {
+  return {
+    lyricsHash: hashLyrics(lines),
+    events: realignEvents(currentEvents(sync, previousLines), previousLines, lines),
+  };
+}
 
-    if (fast) {
-      const inRange = event.lineIndex >= 0 && event.lineIndex < currentLines.length;
-      if (!inRange) stale++;
-      return { t: event.t, lineIndex: inRange ? event.lineIndex : null };
-    }
-
-    const target = foldAlnum(event.lineText || "");
-    if (!target) {
-      stale++;
-      return { t: event.t, lineIndex: null };
-    }
-    if (folded[event.lineIndex] === target) return { t: event.t, lineIndex: event.lineIndex };
-
-    let best = -1;
-    folded.forEach((text, index) => {
-      if (text !== target) return;
-      if (best === -1 || Math.abs(index - event.lineIndex) < Math.abs(best - event.lineIndex)) {
-        best = index;
-      }
-    });
-    if (best === -1) {
-      stale++;
-      return { t: event.t, lineIndex: null };
-    }
-    return { t: event.t, lineIndex: best };
-  });
-
-  events.sort((a, b) => a.t - b.t);
-  return { events, stale };
+export function resolveSync(sync: LyricsSync, lines: string[]): ResolvedEvent[] {
+  return currentEvents(sync, lines)
+    .map((event): ResolvedEvent => {
+      if (event.kind === "silence") return { t: event.t, lineIndex: null };
+      return { t: event.t, lineIndex: event.lineIndex, together: event.together };
+    })
+    .sort((a, b) => a.t - b.t);
 }
 
 /**
@@ -104,11 +117,11 @@ export type SungWindow = { from: number; to: number };
 // A beat of run-up so the pickup into the first line isn't clipped, and a little
 // ring-out after the last one.
 const SUNG_LEAD_SECONDS = 2;
-const SUNG_TAIL_SECONDS = 1;
+export const SUNG_TAIL_SECONDS = 1;
 // How long the last line is held when nothing is stamped after it, and the most a
 // late silence marker may stretch it.
-const LAST_LINE_SECONDS = 6;
-const LAST_LINE_MAX_SECONDS = 10;
+export const LAST_LINE_SECONDS = 6;
+export const LAST_LINE_MAX_SECONDS = 10;
 
 /**
  * The part of a video the stamped lines cover, padded a touch either side: the

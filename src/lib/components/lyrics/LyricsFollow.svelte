@@ -8,9 +8,9 @@
 
   let list = $state<HTMLElement | null>(null);
 
-  // Keep the lit line in the middle of the lyrics panel, without moving the page.
+  // Keep the latest line in the middle of the lyrics panel, without moving the page.
   $effect(() => {
-    const index = singAlong.activeLine;
+    const index = singAlong.latestLine;
     if (index == null || !list) return;
     const row = list.querySelector<HTMLElement>(`[data-line="${index}"]`);
     if (!row) return;
@@ -27,7 +27,7 @@
 
 <ol bind:this={list} class="relative m-0 max-h-[70vh] list-none overflow-y-auto p-0 pt-2 pb-[25vh]">
   {#each singAlong.lines as line, index (index)}
-    {@const active = singAlong.activeLine === index}
+    {@const active = singAlong.litLines.includes(index)}
     {@const unsung = singAlong.isSynced && !singAlong.stampedLines.has(index)}
     <li data-line={index}>
       <button

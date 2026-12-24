@@ -1,0 +1,312 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throw away. Audition real recordings for the setlist transition sounds.
+  Every candidate is CC0 (public domain) on freesound.org and streams from its preview
+  CDN, so nothing is downloaded yet. Pick one per sound (or keep the synth), nudge
+  where the clip starts and how long it plays, then copy the picks back to Claude.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Transition sounds: audition</title>
+    <style>
+      body {
+        margin: 0;
+        background: #0b1020;
+        color: #f1f5f9;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 32px 20px 120px;
+      }
+      h1 {
+        font-family: Georgia, serif;
+        font-size: 32px;
+        margin: 0 0 4px;
+      }
+      .hint {
+        color: #94a3b8;
+        margin: 0 0 28px;
+      }
+      section {
+        margin: 0 0 28px;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0 0 8px;
+        color: #fde68a;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 44px 1fr auto auto auto;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 10px;
+        border-radius: 10px;
+      }
+      .row:nth-child(even) {
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .row.picked {
+        background: rgba(168, 85, 247, 0.18);
+        outline: 1px solid rgba(168, 85, 247, 0.6);
+      }
+      button.play {
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        border: 0;
+        background: #fde68a;
+        color: #0b1020;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      button.play:active {
+        transform: scale(0.92);
+      }
+      .name {
+        min-width: 0;
+      }
+      .name a {
+        color: #f1f5f9;
+        text-decoration: none;
+      }
+      .name a:hover {
+        text-decoration: underline;
+      }
+      .meta {
+        color: #94a3b8;
+        font-size: 14px;
+      }
+      label.num {
+        font-size: 14px;
+        color: #94a3b8;
+      }
+      label.num input {
+        width: 52px;
+        background: #1e293b;
+        color: #f1f5f9;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        padding: 4px;
+        font: inherit;
+      }
+      input[type="radio"] {
+        width: 20px;
+        height: 20px;
+        accent-color: #a855f7;
+      }
+      footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #111827;
+        border-top: 1px solid #334155;
+        padding: 12px 20px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      footer textarea {
+        flex: 1;
+        height: 44px;
+        background: #0b1020;
+        color: #cbd5e1;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        font:
+          12px ui-monospace,
+          monospace;
+      }
+      footer button {
+        background: #a855f7;
+        color: white;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Transition sounds</h1>
+      <p class="hint">
+        ▶ plays the clip the way a transition would (from <b>start</b>, for <b>len</b> seconds, with
+        a short fade). Pick one per sound, then hit Copy picks and paste them to Claude.
+      </p>
+      <div id="list"></div>
+    </main>
+    <footer>
+      <textarea id="out" readonly></textarea>
+      <button id="copy">Copy picks</button>
+    </footer>
+    <script>
+      const SYNTH = "synth";
+      // [freesound id, preview path, title, author, seconds long]
+      const CANDIDATES = {
+        "sleigh-bells": [
+          [478601, "478/478601_8472935", "Sleigh Bells Shaking", "se2001", 42.4],
+          [261006, "261/261006_2558531", "Sleigh Bells", "Zott820", 23.6],
+          [550317, "550/550317_1212810", "sleigh bells recording", "beerbelly38", 62.4],
+          [691327, "691/691327_15046244", "Single jingle bells shaking", "Wastefield", 2.6],
+        ],
+        "church-bells": [
+          [361564, "361/361564_6638557", "Ding Dong", "MatthewWong", 2.8],
+          [554655, "554/554655_7990256", "bec low bell solo", "HMTSCCSound", 31.9],
+          [852491, "852/852491_5287430", "Church bell half hour mark", "Sadiquecat", 28.7],
+          [791483, "791/791483_5287430", "Bell 06", "Sadiquecat", 1.9],
+        ],
+        "sparkle-chime": [
+          [880771, "880/880771_19512113", "Sparkle Burst", "Qvantor", 2.6],
+          [879801, "879/879801_19512113", "Celesta Chime Descending", "Qvantor", 2.0],
+          [545833, "545/545833_1913984", "Magical Elf Entrance", "DynamicAlgorhythm", 6.0],
+          [611675, "611/611675_1032573", "SPRINKLE", "genel", 3.6],
+          [351408, "351/351408_4067257", "GLEAM-GLOW-SFX-CHIME", "newagesoup", 5.4],
+        ],
+        "ho-ho-ho": [
+          [172302, "172/172302_3032944", "Ho ho hooo, Merry Christmas", "sovy", 3.6],
+          [546553, "546/546553_12187251", "Ho Ho Ho Merry Christmas", "FunnyVoices", 4.9],
+          [536245, "536/536245_10403690", "Ho Ho Ho, Merry Christmas!", "Cloud-10", 6.7],
+          [
+            331333,
+            "331/331333_1053041",
+            "Santa Claus Merry Christmas Ho-Ho-Ho",
+            "metaepitome",
+            5.1,
+          ],
+        ],
+        airhorn: [
+          [131930, "131/131930_1542102", "Industrial Air Horn", "mcpable", 2.6],
+          [705658, "705/705658_2305630", "blow yo horns!", "laffik", 7.3],
+          [157869, "157/157869_2859370", "Whelen Horn", "Jefflix", 55.9],
+        ],
+        drumroll: [
+          [672596, "672/672596_1343912", "Christmas Drum Roll", "Teaganbear", 3.5],
+          [197763, "197/197763_3680406", "drum roll", "owowowwo", 1.7],
+          [534443, "534/534443_3416904", "drum roll", "omegagroove", 0.9],
+          [593618, "593/593618_12672827", "Sonic Drum Roll", "MissloonerVoiceOver255", 14.8],
+        ],
+        fanfare: [
+          [418526, "418/418526_8323418", "Karnevals Tusch [Tataa]", "Audeption", 6.4],
+          [463813, "463/463813_8472935", "Ant Fanfare 1", "se2001", 4.8],
+          [242207, "242/242207_3271346", "fanfare", "Wagna", 8.1],
+          [108659, "108/108659_327532", "Queens Fanfare", "Nick-Nac", 10.0],
+        ],
+        "slide-whistle": [
+          [672965, "672/672965_13530059", "Slide Whistle", "WalliumVA", 0.8],
+          [870418, "870/870418_71257", "Rising Slide Whistle Siren", "qubodup", 6.0],
+          [517637, "517/517637_8031303", "SLIDE WHISTLE - 5", "SamuelGremaud", 19.7],
+          [517634, "517/517634_8031303", "SLIDE WHISTLE - 4", "SamuelGremaud", 13.2],
+        ],
+        boing: [
+          [277291, "277/277291_5248034", "boing1", "TinTinOko", 3.7],
+          [825881, "825/825881_15636277", "Boing in Italian (punf)", "bassimat", 2.0],
+          [571119, "571/571119_12888521", "Boing-SFX", "elfstonepress", 0.2],
+        ],
+        whoosh: [
+          [877983, "877/877983_19512113", "Whoosh Swirl Spinning", "Qvantor", 3.3],
+          [423799, "423/423799_3982955", "Little Whoosh 2", "ch_ase", 3.3],
+          [391449, "391/391449_7280678", "Ukulele Whoosh 3", "saturdaysoundguy", 3.9],
+          [848212, "848/848212_13183432", "Futuristic Pass-By Whoosh", "JW_Audio", 5.0],
+        ],
+      };
+
+      const picks = {};
+      const settings = {};
+      const list = document.getElementById("list");
+      const audio = new Audio();
+      let stopTimer = null;
+
+      function previewUrl(path) {
+        return `https://cdn.freesound.org/previews/${path}-hq.mp3`;
+      }
+
+      function play(id, path) {
+        const { start, length } = settings[id];
+        clearTimeout(stopTimer);
+        audio.pause();
+        audio.src = previewUrl(path);
+        audio.volume = 1;
+        audio.currentTime = start;
+        audio.play();
+        const fadeAt = Math.max(0, length - 0.3) * 1000;
+        stopTimer = setTimeout(() => {
+          const fade = setInterval(() => {
+            audio.volume = Math.max(0, audio.volume - 0.1);
+            if (audio.volume === 0) {
+              clearInterval(fade);
+              audio.pause();
+            }
+          }, 30);
+        }, fadeAt);
+      }
+
+      function render() {
+        list.innerHTML = "";
+        for (const [sound, candidates] of Object.entries(CANDIDATES)) {
+          const section = document.createElement("section");
+          section.innerHTML = `<h2>${sound}</h2>`;
+          for (const [id, path, title, author, seconds] of candidates) {
+            settings[id] ??= { start: 0, length: Math.min(seconds, 3) };
+            const row = document.createElement("div");
+            row.className = "row" + (picks[sound] === id ? " picked" : "");
+            row.innerHTML = `
+              <button class="play" title="Play">▶</button>
+              <div class="name"><a href="https://freesound.org/s/${id}/" target="_blank">${title}</a>
+                <div class="meta">${author} · ${seconds}s · CC0</div></div>
+              <label class="num">start <input type="number" step="0.1" min="0" value="${settings[id].start}" data-field="start"></label>
+              <label class="num">len <input type="number" step="0.1" min="0.2" value="${settings[id].length}" data-field="length"></label>
+              <input type="radio" name="${sound}" ${picks[sound] === id ? "checked" : ""} title="Pick this one">`;
+            row.querySelector("button").onclick = () => play(id, path);
+            for (const input of row.querySelectorAll("input[type=number]")) {
+              input.onchange = () => {
+                settings[id][input.dataset.field] = Number(input.value);
+                output();
+              };
+            }
+            row.querySelector("input[type=radio]").onchange = () => {
+              picks[sound] = id;
+              render();
+            };
+            section.append(row);
+          }
+          const synth = document.createElement("div");
+          synth.className = "row" + (picks[sound] === SYNTH ? " picked" : "");
+          synth.innerHTML = `<span></span><div class="name meta">Keep the synthesized one</div><span></span><span></span>
+            <input type="radio" name="${sound}" ${picks[sound] === SYNTH ? "checked" : ""}>`;
+          synth.querySelector("input").onchange = () => {
+            picks[sound] = SYNTH;
+            render();
+          };
+          section.append(synth);
+          list.append(section);
+        }
+        output();
+      }
+
+      function output() {
+        const result = Object.fromEntries(
+          Object.entries(picks).map(([sound, id]) => [
+            sound,
+            id === SYNTH ? SYNTH : { id, ...settings[id] },
+          ])
+        );
+        document.getElementById("out").value = JSON.stringify(result);
+      }
+
+      document.getElementById("copy").onclick = () => {
+        navigator.clipboard.writeText(document.getElementById("out").value);
+      };
+
+      render();
+    </script>
+  </body>
+</html>

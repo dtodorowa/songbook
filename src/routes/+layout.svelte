@@ -2,11 +2,20 @@
   import "../app.css";
   import "@fontsource-variable/geist/wght.css";
   import "@fontsource-variable/plus-jakarta-sans/wght.css";
+  import "@fontsource-variable/nunito/wght.css";
+  import "@fontsource-variable/oswald/wght.css";
+  import "@fontsource-variable/playfair-display/wght.css";
+  import "@fontsource-variable/caveat/wght.css";
+  import "@fontsource/lobster/400.css";
   import { onMount, type Snippet } from "svelte";
   import Sidebar from "$lib/components/shared/Sidebar.svelte";
   import MobileNav from "$lib/components/shared/MobileNav.svelte";
   import PageColumnSheet from "$lib/components/shared/PageColumnSheet.svelte";
+  import XmasMode from "$lib/components/shared/XmasMode.svelte";
+  import { karaokeFontState } from "$lib/stores/karaokeFont.svelte";
+  import { offlineVideos } from "$lib/stores/offlineVideos.svelte";
   import { themeState } from "$lib/stores/theme.svelte";
+  import { xmasState } from "$lib/stores/xmas.svelte";
   import { categoryCounts } from "$lib/utils/song-library";
   import type { LayoutData } from "./$types";
 
@@ -15,7 +24,12 @@
 
   const categories = $derived(categoryCounts(data.songs));
 
-  onMount(() => themeState.init());
+  onMount(() => {
+    themeState.init();
+    xmasState.init();
+    karaokeFontState.init();
+    offlineVideos.check();
+  });
 
   // iOS Safari only applies :active once something listens for touchstart, so the
   // press states would silently do nothing on iPhone without this empty listener.
@@ -30,3 +44,4 @@
 <Sidebar {categories} />
 <MobileNav />
 {@render children()}
+{#if xmasState.on}<XmasMode />{/if}

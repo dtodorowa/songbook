@@ -10,10 +10,11 @@
   import { PAGE_ROW_INSET, PAGE_ROWS_BLEED, ROW_HOVER, rowStripe } from "$lib/utils/row-stripe";
   import { categoryCounts, filterSongs } from "$lib/utils/song-library";
 
-  // The library, minus what's already in the setlist, to add from. A category
-  // narrows it, e.g. to every Christmas song, and Add all takes the lot.
+  // The library to add from. A song can go in more than once, to sing different parts
+  // of it. A category narrows the list, and Add all takes what isn't in yet.
   type Props = {
     songs: Song[];
+    /** Ids of the songs already in the setlist. */
     inSetlist: string[];
     onAdd: (songIds: string[]) => void;
   };
@@ -23,22 +24,19 @@
   let category = $state<string | null>(null);
 
   const categories = $derived(categoryCounts(songs));
-  const addable = $derived.by(() => {
-    const present = new Set(inSetlist);
-    return filterSongs(songs, { query, category, sort: "title" }).filter(
-      (song) => !present.has(song.id)
-    );
-  });
+  const present = $derived(new Set(inSetlist));
+  const matches = $derived(filterSongs(songs, { query, category, sort: "title" }));
+  const missing = $derived(matches.filter((song) => !present.has(song.id)));
   const narrowed = $derived(!!query.trim() || category != null);
 </script>
 
-<section aria-labelledby="add-songs" class="mt-12">
+<section aria-labelledby="add-songs">
   <div class="flex flex-wrap items-end justify-between gap-3">
     <h2 id="add-songs" class="m-0 font-serif text-2xl text-ink">Add songs</h2>
-    {#if narrowed && addable.length > 1}
-      <Button variant="outline" onclick={() => onAdd(addable.map((song) => song.id))}>
+    {#if narrowed && missing.length > 1}
+      <Button variant="outline" onclick={() => onAdd(missing.map((song) => song.id))}>
         <Plus class="h-4 w-4" />
-        Add all {addable.length}
+        Add all {missing.length}
       </Button>
     {/if}
   </div>
@@ -71,9 +69,9 @@
     {/if}
   </div>
 
-  {#if addable.length}
+  {#if matches.length}
     <ul class={cn("mt-4 list-none p-0", PAGE_ROWS_BLEED)}>
-      {#each addable as song, index (song.id)}
+      {#each matches as song, index (song.id)}
         <li>
           <button
             type="button"
@@ -92,6 +90,9 @@
                 <span class="block truncate text-base text-ink-muted">{song.artist}</span>
               {/if}
             </span>
+            {#if present.has(song.id)}
+              <span class="shrink-0 text-sm text-ink-muted">In setlist</span>
+            {/if}
             {#if isSynced(song)}
               <span title="Lyrics synced" class="text-ink-muted">
                 <Mic class="h-4.5 w-4.5" aria-label="Lyrics synced" />
@@ -103,14 +104,14 @@
             >
               <Plus class="h-4 w-4" />
             </span>
-            <span class="sr-only">Add {song.title}</span>
+            <span class="sr-only">Add {song.title}{present.has(song.id) ? " again" : ""}</span>
           </button>
         </li>
       {/each}
     </ul>
   {:else}
     <p class="mt-4 text-base text-ink-muted">
-      {songs.length ? "Nothing left to add here." : "Add songs to your library first."}
+      {songs.length ? "No songs match." : "Add songs to your library first."}
     </p>
   {/if}
 </section>

@@ -3,6 +3,10 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, loadEnv } from "vite";
 import { libraryFile } from "./vite/library-file";
+import { songAudio } from "./vite/song-audio";
+import { DEFAULT_CHROME, showVideo } from "./vite/show-video";
+import { DEFAULT_BEATS_PYTHON } from "./vite/song-beats";
+import { songVideo } from "./vite/song-video";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -13,7 +17,20 @@ export default defineConfig(({ mode }) => {
   const libraryFilePath = path.resolve(env.SONGBOOK_LIBRARY_FILE ?? "library/songbook.json");
 
   return {
-    plugins: [tailwindcss(), sveltekit(), ...(sharesUpstash ? [] : [libraryFile(libraryFilePath)])],
+    plugins: [
+      tailwindcss(),
+      sveltekit(),
+      songAudio(
+        path.join(path.dirname(libraryFilePath), "audio"),
+        env.SONGBOOK_BEATS_PYTHON ?? DEFAULT_BEATS_PYTHON
+      ),
+      songVideo(path.join(path.dirname(libraryFilePath), "videos")),
+      showVideo(
+        path.join(path.dirname(libraryFilePath), "shows"),
+        env.SONGBOOK_CHROME ?? DEFAULT_CHROME
+      ),
+      ...(sharesUpstash ? [] : [libraryFile(libraryFilePath)]),
+    ],
     server: { host: "localhost", port: 5196 },
   };
 });

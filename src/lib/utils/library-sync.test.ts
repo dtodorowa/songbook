@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_FINALE } from "$lib/data/finale";
+import { DEFAULT_PARTY_CUES } from "$lib/data/party-cues";
+import { DEFAULT_START_SCREEN } from "$lib/data/start-screen";
+import { DEFAULT_OPENING, DEFAULT_TRANSITION } from "$lib/data/transition";
 import type { Setlist } from "$lib/data/setlist";
 import { emptyDraft, type Song } from "$lib/data/song";
 import { mergeLibraries, startupPlan } from "./library-sync";
@@ -17,7 +21,22 @@ function song(id: string, updatedAt: number, title = id): Song {
 }
 
 function setlist(id: string, updatedAt: number): Setlist {
-  return { id, title: id, songIds: [], createdAt: 0, updatedAt };
+  return {
+    id,
+    title: id,
+    songIds: [],
+    ranges: {},
+    transition: DEFAULT_TRANSITION,
+    transitions: {},
+    opening: DEFAULT_OPENING,
+    startScreen: DEFAULT_START_SCREEN,
+    partyCues: DEFAULT_PARTY_CUES,
+    finale: DEFAULT_FINALE,
+    lobby: null,
+    ending: null,
+    createdAt: 0,
+    updatedAt,
+  };
 }
 
 describe("startupPlan", () => {

@@ -5,6 +5,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 import { parseBackup } from "../src/lib/utils/backup";
 import { snapshotName, snapshotsToPrune } from "../src/lib/utils/library-snapshots";
+import { fromThisMachine, send } from "./local-endpoint";
 
 // Serves the library file on disk to the app, so songs live in the project folder
 // rather than in one browser. Dev server only: the static build has no endpoint
@@ -12,30 +13,10 @@ import { snapshotName, snapshotsToPrune } from "../src/lib/utils/library-snapsho
 
 export const LIBRARY_ENDPOINT = "/api/library";
 
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
-
-/** Any website could otherwise script a request at this port. Only the app's own pages may. */
-function fromThisMachine(request: IncomingMessage): boolean {
-  const origin = request.headers.origin;
-  if (!origin) return true;
-  try {
-    return LOCAL_HOSTS.has(new URL(origin).hostname);
-  } catch {
-    return false;
-  }
-}
-
 async function readBody(request: IncomingMessage): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
   return Buffer.concat(chunks).toString("utf8");
-}
-
-function send(response: ServerResponse, status: number, body: unknown) {
-  response.statusCode = status;
-  response.setHeader("Content-Type", "application/json");
-  response.setHeader("Cache-Control", "no-store");
-  response.end(JSON.stringify(body));
 }
 
 async function readIfExists(file: string): Promise<string | null> {

@@ -14,6 +14,9 @@
         } else {
           document.getElementById("theme-color").setAttribute("content", "#F5F5F5");
         }
+        if (localStorage.getItem("xmas") === "1") {
+          document.documentElement.classList.add("xmas");
+        }
         if (localStorage.getItem("sidebar-collapsed") === "1") {
           document.documentElement.classList.add("sidebar-collapsed");
         }

@@ -1,0 +1,523 @@
+<!doctype html>
+<!--
+  PROTOTYPE, throw away. Round 2. Settled in round 1: lights all round the edge,
+  slow swap, candy cane progress bar, no snow. Open now: which background palette,
+  and does the song's video look good behind the lyrics. The video here is a bright
+  stand-in (the preview has no network), chosen to be hard to read over.
+  Switch palettes with the top bar or the arrow keys; the Video button (or V)
+  cycles off, dimmed, and lyric band.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Karaoke xmas prototype, round 2</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #08070d;
+      }
+      body {
+        font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", cursive;
+        color: #fff;
+      }
+
+      .scene,
+      .video,
+      .scrim {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+      }
+      .blob {
+        position: absolute;
+        filter: blur(120px);
+      }
+      .spin {
+        animation: spin 26s linear infinite;
+      }
+      .spin-rev {
+        animation: spin 40s linear infinite reverse;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .video {
+        display: none;
+        background: #87b7e6;
+      }
+      .video.on {
+        display: block;
+      }
+      .video .shape {
+        position: absolute;
+        border-radius: 40%;
+        animation: drift 9s ease-in-out infinite alternate;
+      }
+      @keyframes drift {
+        to {
+          transform: translate(8vw, -6vh) rotate(25deg) scale(1.15);
+        }
+      }
+      .video .tag {
+        position: absolute;
+        left: 50%;
+        top: 22%;
+        transform: translateX(-50%);
+        font:
+          700 13px system-ui,
+          sans-serif;
+        letter-spacing: 0.2em;
+        color: rgba(0, 0, 0, 0.45);
+      }
+      .scrim {
+        pointer-events: none;
+        transition: background 0.4s ease;
+      }
+
+      .lights {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 5;
+      }
+      .glass,
+      .halo {
+        transition: opacity 1.6s ease;
+      }
+
+      .header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 56px 64px 0;
+        z-index: 10;
+      }
+      .title {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+        max-width: 75vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+      }
+      .close {
+        width: 52px;
+        height: 52px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(8px);
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+      }
+
+      .lyrics {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 36px;
+        padding: 0 12vw;
+        text-align: center;
+        z-index: 8;
+      }
+      .progress {
+        width: 320px;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        overflow: hidden;
+      }
+      .progress span {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 999px;
+        background: repeating-linear-gradient(45deg, #ef4444 0 10px, #fff 10px 20px);
+        animation: fill 6s linear infinite;
+      }
+      @keyframes fill {
+        to {
+          width: 100%;
+        }
+      }
+      .current {
+        font-size: clamp(40px, 6vw, 88px);
+        font-weight: 700;
+        line-height: 1.15;
+        margin: 0;
+      }
+      .next {
+        font-size: clamp(22px, 2.6vw, 36px);
+        margin: 0;
+        color: rgba(255, 255, 255, 0.45);
+      }
+
+      .controls {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        z-index: 10;
+      }
+      .play {
+        width: 72px;
+        height: 72px;
+        border-radius: 999px;
+        background: #fff;
+        color: #111;
+        display: grid;
+        place-items: center;
+        font-size: 26px;
+        padding-left: 4px;
+      }
+      .hint {
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.6);
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .spin,
+        .spin-rev,
+        .progress span,
+        .video .shape {
+          animation: none;
+        }
+        .progress span {
+          width: 40%;
+        }
+      }
+
+      .switcher {
+        position: fixed;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px;
+        border-radius: 999px;
+        background: #fff;
+        color: #111;
+        font:
+          600 14px system-ui,
+          sans-serif;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+        white-space: nowrap;
+      }
+      .switcher button {
+        border: 0;
+        background: #eee;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font: inherit;
+        cursor: pointer;
+      }
+      .switcher .label {
+        padding: 0 8px;
+        min-width: 170px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scene" id="scene"></div>
+    <div class="video" id="video">
+      <div
+        class="shape"
+        style="left: -5%; top: 45%; width: 60vw; height: 50vh; background: #f4f1e8"
+      ></div>
+      <div
+        class="shape"
+        style="
+          left: 40%;
+          top: 5%;
+          width: 30vw;
+          height: 30vh;
+          background: #ffd34d;
+          animation-duration: 7s;
+        "
+      ></div>
+      <div
+        class="shape"
+        style="
+          left: 60%;
+          top: 55%;
+          width: 45vw;
+          height: 45vh;
+          background: #d9363e;
+          animation-duration: 11s;
+        "
+      ></div>
+      <div
+        class="shape"
+        style="
+          left: 10%;
+          top: 10%;
+          width: 22vw;
+          height: 26vh;
+          background: #2f8f4e;
+          animation-duration: 6s;
+        "
+      ></div>
+      <div class="tag">STAND-IN FOR THE YOUTUBE VIDEO</div>
+    </div>
+    <div class="scrim" id="scrim"></div>
+    <svg class="lights" id="lights"></svg>
+
+    <div class="header">
+      <p class="title">Welcome to my Christmas song</p>
+      <div class="close">✕</div>
+    </div>
+
+    <div class="lyrics">
+      <div class="progress"><span></span></div>
+      <p class="current" id="current">Welcome to my Christmas song</p>
+      <p class="next">Welcome to my Christmas song</p>
+    </div>
+
+    <div class="controls">
+      <div class="play" id="play">▶</div>
+      <p class="hint">Not synced. Use the arrow keys or tap a line.</p>
+    </div>
+
+    <div class="switcher">
+      <button id="prev">‹</button>
+      <span class="label" id="label"></span>
+      <button id="nextPalette">›</button>
+      <button id="videoButton"></button>
+      <button id="swap"></button>
+    </div>
+
+    <script>
+      const COLORS = ["#ff3b3b", "#38e05a", "#ffd23b", "#3bb4ff", "#ff4fd8"];
+      const SVG = "http://www.w3.org/2000/svg";
+
+      function scene(base, first, second) {
+        return `
+          <div style="position:absolute;inset:0;background:${base}"></div>
+          <div class="blob spin" style="inset:-30%;opacity:.55;background:conic-gradient(from 0deg,${first})"></div>
+          <div class="blob spin-rev" style="inset:-25%;opacity:.3;filter:blur(130px);background:conic-gradient(from 120deg,${second})"></div>
+          <div style="position:absolute;inset:0;background:rgba(0,0,0,.35)"></div>`;
+      }
+
+      const PALETTES = {
+        A: {
+          name: "Midnight",
+          scene: scene(
+            "#050b1c",
+            "#1e3a8a,#0e7490,#312e81,#1e40af,#1e3a8a",
+            "#38bdf8,#1d4ed8,#a5b4fc,#38bdf8"
+          ),
+          glow: "rgba(147,197,253,.45)",
+        },
+        B: {
+          name: "Velvet",
+          scene: scene(
+            "#12040a",
+            "#881337,#7f1d1d,#9d174d,#701a75,#881337",
+            "#f43f5e,#be123c,#f9a8d4,#f43f5e"
+          ),
+          glow: "rgba(251,113,133,.45)",
+        },
+        C: {
+          name: "Pine",
+          scene: scene(
+            "#03110b",
+            "#065f46,#14532d,#0f766e,#166534,#065f46",
+            "#10b981,#047857,#5eead4,#10b981"
+          ),
+          glow: "rgba(110,231,183,.4)",
+        },
+        D: {
+          name: "Pine & velvet",
+          scene: scene(
+            "#0a0a0d",
+            "#14532d,#881337,#065f46,#9f1239,#14532d",
+            "#be123c,#047857,#e11d48,#be123c"
+          ),
+          glow: "rgba(255,255,255,.35)",
+        },
+        E: {
+          name: "Classic purple",
+          scene: scene(
+            "#08070d",
+            "#7c3aed,#db2777,#2563eb,#7c3aed",
+            "#22d3ee,#a855f7,#f472b6,#22d3ee"
+          ),
+          glow: "rgba(192,132,252,.45)",
+        },
+      };
+      const KEYS = Object.keys(PALETTES);
+      const VIDEO_MODES = ["off", "dimmed", "lyric band"];
+      const SCRIMS = {
+        off: "none",
+        dimmed: "rgba(0,0,0,.55)",
+        "lyric band":
+          "linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.15) 22%, rgba(0,0,0,.7) 38%, rgba(0,0,0,.7) 66%, rgba(0,0,0,.15) 80%, rgba(0,0,0,.45) 100%)",
+      };
+
+      let current = "A";
+      let videoMode = "off";
+      let swapping = true;
+      let phase = 0;
+
+      function el(name, attrs, parent) {
+        const node = document.createElementNS(SVG, name);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+        parent.appendChild(node);
+        return node;
+      }
+
+      function perimeter(width, height, inset, spacing) {
+        const points = [];
+        const edges = [
+          [inset, inset, width - inset, inset, 0, 1],
+          [width - inset, inset, width - inset, height - inset, -1, 0],
+          [width - inset, height - inset, inset, height - inset, 0, -1],
+          [inset, height - inset, inset, inset, 1, 0],
+        ];
+        for (const [x1, y1, x2, y2, nx, ny] of edges) {
+          const count = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / spacing));
+          for (let index = 0; index < count; index++) {
+            const t = index / count;
+            points.push({ x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t, nx, ny });
+          }
+        }
+        return points;
+      }
+
+      function applyPhase() {
+        for (const bulb of document.querySelectorAll("[data-index]")) {
+          const lit = (Number(bulb.dataset.index) + phase) % 2 === 0;
+          bulb.querySelector(".glass").style.opacity = lit ? 1 : 0.32;
+          bulb.querySelector(".halo").style.opacity = lit ? 0.55 : 0;
+        }
+      }
+
+      function drawLights() {
+        const svg = document.getElementById("lights");
+        const width = innerWidth;
+        const height = innerHeight;
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        svg.innerHTML = "";
+        const filter = el(
+          "filter",
+          { id: "glow", x: "-200%", y: "-200%", width: "500%", height: "500%" },
+          el("defs", {}, svg)
+        );
+        el("feGaussianBlur", { stdDeviation: 6 }, filter);
+
+        const points = perimeter(width, height, 10, 58);
+        let d = `M ${points[0].x} ${points[0].y}`;
+        for (let index = 1; index <= points.length; index++) {
+          const from = points[index - 1];
+          const to = points[index % points.length];
+          const nx = (from.nx + to.nx) / 2;
+          const ny = (from.ny + to.ny) / 2;
+          d += ` Q ${(from.x + to.x) / 2 + nx * 10} ${(from.y + to.y) / 2 + ny * 10} ${to.x} ${to.y}`;
+        }
+        el("path", { d, fill: "none", stroke: "#173a22", "stroke-width": 2.5 }, svg);
+
+        points.forEach((point, index) => {
+          const color = COLORS[index % COLORS.length];
+          const angle = (Math.atan2(point.ny, point.nx) * 180) / Math.PI - 90;
+          const bulb = el(
+            "g",
+            { transform: `translate(${point.x} ${point.y}) rotate(${angle})`, "data-index": index },
+            svg
+          );
+          el("rect", { x: -3.5, y: -2, width: 7, height: 7, rx: 1.5, fill: "#16301c" }, bulb);
+          el(
+            "ellipse",
+            { class: "halo", cx: 0, cy: 13, rx: 9, ry: 13, fill: color, filter: "url(#glow)" },
+            bulb
+          );
+          const glass = el("g", { class: "glass" }, bulb);
+          el("ellipse", { cx: 0, cy: 12, rx: 5, ry: 8.5, fill: color }, glass);
+          el("ellipse", { cx: -1.6, cy: 9, rx: 1.4, ry: 2.6, fill: "#fff", opacity: 0.6 }, glass);
+        });
+        applyPhase();
+      }
+
+      function render() {
+        const palette = PALETTES[current];
+        const videoOn = videoMode !== "off";
+        document.getElementById("scene").innerHTML = palette.scene;
+        document.getElementById("video").classList.toggle("on", videoOn);
+        document.getElementById("scrim").style.background = SCRIMS[videoMode];
+        // Over video the glow can't do the work alone, so a tight dark shadow sits under it.
+        const shadow = videoOn
+          ? `0 2px 6px rgba(0,0,0,.8), 0 0 40px ${palette.glow}`
+          : `0 0 40px ${palette.glow}`;
+        document.getElementById("current").style.textShadow = shadow;
+        document.getElementById("play").style.boxShadow = `0 8px 40px ${palette.glow}`;
+        document.getElementById("label").textContent = `${current} · ${palette.name}`;
+        document.getElementById("videoButton").textContent = `Video: ${videoMode}`;
+        document.getElementById("swap").textContent = swapping
+          ? "Lights: slow swap"
+          : "Lights: static";
+      }
+
+      function step(by) {
+        current = KEYS[(KEYS.indexOf(current) + by + KEYS.length) % KEYS.length];
+        render();
+      }
+
+      document.getElementById("prev").onclick = () => step(-1);
+      document.getElementById("nextPalette").onclick = () => step(1);
+      document.getElementById("videoButton").onclick = () => {
+        videoMode = VIDEO_MODES[(VIDEO_MODES.indexOf(videoMode) + 1) % VIDEO_MODES.length];
+        render();
+      };
+      document.getElementById("swap").onclick = () => {
+        swapping = !swapping;
+        render();
+      };
+      addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft") step(-1);
+        if (event.key === "ArrowRight") step(1);
+        if (event.key === "v") document.getElementById("videoButton").click();
+      });
+      addEventListener("resize", drawLights);
+
+      setInterval(() => {
+        if (!swapping || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        phase = 1 - phase;
+        applyPhase();
+      }, 6000);
+
+      drawLights();
+      render();
+    </script>
+  </body>
+</html>

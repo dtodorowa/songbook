@@ -1,3 +1,5 @@
+import type { KaraokeFontChoice } from "./karaoke-font";
+import type { KaraokeLook } from "./karaoke-look";
 import type { SyncEvent } from "./lyrics-sync";
 
 export type Song = {
@@ -17,6 +19,12 @@ export type Song = {
   tempo: number | null;
   chords: string;
   notes: string;
+  /** Christmas mode's karaoke background for this song. */
+  karaokeLook: KaraokeLook;
+  /** Show the song's video behind the karaoke lyrics. */
+  karaokeVideo: boolean;
+  /** The font its karaoke lyrics are set in. */
+  karaokeFont: KaraokeFontChoice;
   createdAt: number;
   updatedAt: number;
   lastPlayedAt: number | null;
@@ -35,6 +43,9 @@ export type SongDraft = Pick<
   | "tempo"
   | "chords"
   | "notes"
+  | "karaokeLook"
+  | "karaokeVideo"
+  | "karaokeFont"
 >;
 
 export function emptyDraft(): SongDraft {
@@ -49,6 +60,9 @@ export function emptyDraft(): SongDraft {
     tempo: null,
     chords: "",
     notes: "",
+    karaokeLook: "auto",
+    karaokeVideo: false,
+    karaokeFont: "default",
   };
 }
 
@@ -64,6 +78,9 @@ export function draftFromSong(song: Song): SongDraft {
     tempo: song.tempo,
     chords: song.chords,
     notes: song.notes,
+    karaokeLook: song.karaokeLook,
+    karaokeVideo: song.karaokeVideo,
+    karaokeFont: song.karaokeFont,
   };
 }
 

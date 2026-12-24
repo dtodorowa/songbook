@@ -6,6 +6,7 @@ import {
   lyricLines,
   resolveSync,
   sungWindow,
+  syncAfterEdit,
   type SyncEvent,
 } from "./lyrics-sync";
 
@@ -29,13 +30,10 @@ describe("resolveSync", () => {
       },
       lines
     );
-    expect(resolved).toEqual({
-      events: [
-        { t: 2, lineIndex: 0 },
-        { t: 4, lineIndex: 1 },
-      ],
-      stale: 0,
-    });
+    expect(resolved).toEqual([
+      { t: 2, lineIndex: 0 },
+      { t: 4, lineIndex: 1 },
+    ]);
   });
 
   it("re-aligns by text after a line is inserted above", () => {
@@ -47,18 +45,58 @@ describe("resolveSync", () => {
       },
       edited
     );
-    expect(resolved.events).toEqual([{ t: 2, lineIndex: 1 }]);
+    expect(resolved).toEqual([{ t: 2, lineIndex: 1 }]);
   });
 
-  it("counts a line that no longer exists as stale", () => {
+  it("drops timings left behind by lines past the end of the lyrics", () => {
     const resolved = resolveSync(
       {
         lyricsHash: hashLyrics(lines),
-        events: [{ kind: "line", lineIndex: 0, lineText: "Hello there", t: 2 }],
+        events: [
+          { kind: "line", lineIndex: 1, lineText: "General Kenobi", t: 4 },
+          { kind: "line", lineIndex: 2, lineText: "Long gone", t: 6 },
+        ],
       },
-      ["Something else"]
+      lines
     );
-    expect(resolved).toEqual({ events: [{ t: 2, lineIndex: null }], stale: 1 });
+    expect(resolved).toEqual([{ t: 4, lineIndex: 1 }]);
+  });
+});
+
+describe("syncAfterEdit", () => {
+  const before = ["Rockin' around the Christmas tree", "At the Christmas party hop", "Mistletoe"];
+  const sync = {
+    lyricsHash: hashLyrics(before),
+    events: before.map((lineText, lineIndex): SyncEvent => ({
+      kind: "line",
+      lineIndex,
+      lineText,
+      t: 10 + lineIndex * 5,
+    })),
+  };
+
+  it("keeps every timing and leaves only the inserted line without one", () => {
+    const after = [before[0], "Brand new line", before[1], before[2]];
+    const edited = syncAfterEdit(sync, before, after);
+    expect(edited.lyricsHash).toBe(hashLyrics(after));
+    expect(edited.events).toEqual([
+      { kind: "line", lineIndex: 0, lineText: before[0], t: 10 },
+      { kind: "line", lineIndex: 2, lineText: before[1], t: 15 },
+      { kind: "line", lineIndex: 3, lineText: before[2], t: 20 },
+    ]);
+  });
+
+  it("keeps instrumental gaps and stays correct over several edits", () => {
+    const withGap = { ...sync, events: [...sync.events, { kind: "silence", t: 30 } as const] };
+    const split = [before[0], "At the Christmas", "party hop", before[2]];
+    const splitAgain = [before[0], "At the", "Christmas", "party hop", before[2]];
+    const edited = syncAfterEdit(syncAfterEdit(withGap, before, split), split, splitAgain);
+    expect(resolveSync(edited, splitAgain)).toEqual([
+      { t: 10, lineIndex: 0 },
+      { t: 15, lineIndex: 1 },
+      { t: 20, lineIndex: 4 },
+      { t: 30, lineIndex: null },
+    ]);
   });
 });
 

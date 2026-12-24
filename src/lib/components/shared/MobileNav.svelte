@@ -1,7 +1,8 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { Moon, Sun } from "lucide-svelte";
+  import { Moon, Sun, TreePine } from "lucide-svelte";
   import { themeState } from "$lib/stores/theme.svelte";
+  import { xmasState } from "$lib/stores/xmas.svelte";
   import { cn } from "$lib/utils";
   import { NAV_LINKS } from "./nav-items";
   import { isTabActive } from "./nav-links";
@@ -14,7 +15,7 @@
 <nav
   data-tabbar
   aria-label="Main"
-  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-card pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:hidden print:hidden"
+  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-7 border-t border-border bg-card pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] window-filled:invisible md:hidden print:hidden"
 >
   {#each NAV_LINKS as link (link.href)}
     {@const active = isTabActive(link.href, page.url)}
@@ -27,6 +28,19 @@
       <span class="text-sm leading-none">{link.shortLabel}</span>
     </a>
   {/each}
+  <button
+    onclick={() => xmasState.toggle()}
+    aria-label={xmasState.on ? "Turn off Christmas mode" : "Turn on Christmas mode"}
+    aria-pressed={xmasState.on}
+    class={cn(
+      TAB,
+      "cursor-pointer border-none bg-transparent",
+      xmasState.on ? "text-brand" : "text-ink-faint"
+    )}
+  >
+    <TreePine class="h-6 w-6" />
+    <span class="text-sm leading-none">Xmas</span>
+  </button>
   <button
     onclick={() => themeState.toggle()}
     aria-label={themeState.current === "dark" ? "Switch to light mode" : "Switch to dark mode"}

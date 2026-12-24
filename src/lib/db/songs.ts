@@ -1,4 +1,6 @@
-import type { SyncEvent } from "$lib/data/lyrics-sync";
+import type { KaraokeFontChoice } from "$lib/data/karaoke-font";
+import type { KaraokeLook } from "$lib/data/karaoke-look";
+import { hashLyrics, lyricLines, syncAfterEdit, type SyncEvent } from "$lib/data/lyrics-sync";
 import type { Song, SongDraft } from "$lib/data/song";
 import { libraryFile } from "$lib/stores/libraryFile.svelte";
 import { db } from "./database";
@@ -26,24 +28,56 @@ export async function createSong(draft: SongDraft): Promise<string> {
   return id;
 }
 
-/** Changing the video drops the sync: its stamps belong to the old upload's clock. */
+function syncForDraft(song: Song, draft: SongDraft): Pick<Song, "syncEvents" | "syncHash"> {
+  // The stamps belong to the old upload's clock.
+  if (draft.youtubeId !== song.youtubeId) return { syncEvents: [], syncHash: null };
+  if (song.syncHash == null) return { syncEvents: song.syncEvents, syncHash: null };
+  const { events, lyricsHash } = syncAfterEdit(
+    { events: song.syncEvents, lyricsHash: song.syncHash },
+    lyricLines(song.lyrics),
+    lyricLines(draft.lyrics)
+  );
+  return { syncEvents: events, syncHash: lyricsHash };
+}
+
+/** Changing the video drops the sync. Changing the lyrics carries it over. */
 export async function updateSong(song: Song, draft: SongDraft): Promise<void> {
-  const videoChanged = draft.youtubeId !== song.youtubeId;
   await db.songs.update(song.id, {
     ...draft,
-    ...(videoChanged ? { syncEvents: [], syncHash: null } : {}),
+    ...syncForDraft(song, draft),
     updatedAt: Date.now(),
   });
   libraryFile.save();
 }
 
-export async function saveSync(id: string, events: SyncEvent[], hash: string): Promise<void> {
-  await db.songs.update(id, { syncEvents: events, syncHash: hash, updatedAt: Date.now() });
+/** Saves the lyrics too, since lines can be split while syncing. */
+export async function saveSync(id: string, events: SyncEvent[], lyrics: string): Promise<void> {
+  await db.songs.update(id, {
+    lyrics,
+    syncEvents: events,
+    syncHash: hashLyrics(lyricLines(lyrics)),
+    updatedAt: Date.now(),
+  });
   libraryFile.save();
 }
 
 export async function clearSync(id: string): Promise<void> {
   await db.songs.update(id, { syncEvents: [], syncHash: null, updatedAt: Date.now() });
+  libraryFile.save();
+}
+
+export async function setKaraokeLook(id: string, karaokeLook: KaraokeLook): Promise<void> {
+  await db.songs.update(id, { karaokeLook, updatedAt: Date.now() });
+  libraryFile.save();
+}
+
+export async function setKaraokeVideo(id: string, karaokeVideo: boolean): Promise<void> {
+  await db.songs.update(id, { karaokeVideo, updatedAt: Date.now() });
+  libraryFile.save();
+}
+
+export async function setKaraokeFont(id: string, karaokeFont: KaraokeFontChoice): Promise<void> {
+  await db.songs.update(id, { karaokeFont, updatedAt: Date.now() });
   libraryFile.save();
 }
 

@@ -5,7 +5,8 @@
 
 let context: AudioContext | null = null;
 
-function ensureContext(): AudioContext | null {
+/** The one AudioContext every synthesized sound in the app shares. */
+export function ensureContext(): AudioContext | null {
   if (typeof window === "undefined" || !window.AudioContext) return null;
   context ??= new AudioContext();
   return context;

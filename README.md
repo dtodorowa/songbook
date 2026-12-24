@@ -13,6 +13,9 @@ Quick demo. There is no account. Deployed, the library lives in Upstash Redis an
 - **Sync the lyrics**: play the song and press Enter as each line starts. Mark instrumental gaps with S, nudge any stamp by a tenth of a second, and shift the whole take if you tapped late.
 - **Sing**: the lyrics light up as the video plays. Fullscreen karaoke holds the current line and the next in two fixed spots, lighting each in place, with a countdown bar through instrumental breaks. Sing along in the nav opens it on a random synced song.
 - **Setlists**: put songs in the order you want to sing them and play the run in fullscreen karaoke. Each synced song plays only its sung part, from just before the first line to just after the last, and hands over to the next with a title card and a quick fade. Songs that aren't synced yet play in full.
+- **Mix a setlist**: arrange its songs on one audio timeline. Drag them into each other, trim them, shape the fades and add sound effects. Works while the dev server runs, since it plays downloaded audio. See [docs/mix-timeline.md](docs/mix-timeline.md).
+- **Sing offline**: press Save for offline on a song or setlist, or save the whole library from the Backup page. Works while the dev server runs. See [docs/offline-videos.md](docs/offline-videos.md).
+- **Download the show**: turn a whole setlist into one MP4 with its lyrics, transitions and mix. Works while the dev server runs. See [docs/show-video.md](docs/show-video.md).
 - **How to play it**: key, capo, tempo, a chord chart and free notes. With a capo set, it tells you which chord shapes to play.
 
 The sync editor, karaoke screen and visual design come from [tandabase](https://tandabase.com).

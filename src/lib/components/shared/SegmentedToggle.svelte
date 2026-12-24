@@ -10,6 +10,7 @@
 <div role="group" aria-label={label} class="flex shrink-0 rounded-lg bg-ink/[0.06] p-0.5">
   {#each options as option (option.value)}
     <button
+      type="button"
       onclick={() => onchange(option.value)}
       aria-pressed={value === option.value}
       class={cn(

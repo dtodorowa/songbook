@@ -5,7 +5,9 @@ import {
   finalizeSyncEvents,
   formatOffset,
   formatSyncTime,
+  leadInTime,
   shiftedTime,
+  untimedLines,
 } from "./lyrics-sync-timeline";
 
 const line = (lineIndex: number, t: number): SyncEvent => ({
@@ -75,5 +77,20 @@ describe("formatting", () => {
   it("formats the offset with a real minus sign", () => {
     expect(formatOffset(-0.3)).toBe("−0.3s");
     expect(formatOffset(0)).toBe("+0.0s");
+  });
+});
+
+describe("filling in one untimed line", () => {
+  const lines = ["a", "new", "b"];
+  const events = [line(0, 10), line(2, 20), silence(30)];
+
+  it("finds the line without a timing", () => {
+    expect(untimedLines(lines, events)).toEqual([1]);
+  });
+
+  it("plays in from the timed line above, or the start of the song", () => {
+    const timeline = buildSyncTimeline(lines, events);
+    expect(leadInTime(timeline, 1)).toBe(10);
+    expect(leadInTime(timeline, 0)).toBe(0);
   });
 });

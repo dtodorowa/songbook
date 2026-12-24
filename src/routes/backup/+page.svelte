@@ -4,6 +4,7 @@
   import { Button } from "$lib/components/ui/button";
   import Card from "$lib/components/shared/Card.svelte";
   import LibraryFileStatus from "$lib/components/shared/LibraryFileStatus.svelte";
+  import OfflineVideos from "$lib/components/shared/OfflineVideos.svelte";
   import PageColumn from "$lib/components/shared/PageColumn.svelte";
   import PageHeader from "$lib/components/shared/PageHeader.svelte";
   import { importSetlists, SETLISTS_DEPENDENCY } from "$lib/db/setlists";
@@ -68,6 +69,9 @@
 
   <div class="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
     <div class="sm:col-span-2"><LibraryFileStatus /></div>
+    <div class="sm:col-span-2">
+      <OfflineVideos songs={data.songs} setlists={data.setlists} />
+    </div>
     <Card class="flex flex-col gap-3 p-5">
       <h2 class="m-0 font-serif text-xl text-ink">Save a backup</h2>
       <p class="m-0 flex-1 text-base text-ink-muted">

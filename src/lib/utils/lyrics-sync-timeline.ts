@@ -57,6 +57,23 @@ export function buildSyncTimeline(lines: string[], events: SyncEvent[], offset =
   return rows;
 }
 
+/** Indices of the lines no event stamps, in lyric order. */
+export function untimedLines(lines: string[], events: SyncEvent[]): number[] {
+  const timed = new Set(events.map((event) => (event.kind === "line" ? event.lineIndex : null)));
+  return lines.map((_, lineIndex) => lineIndex).filter((lineIndex) => !timed.has(lineIndex));
+}
+
+/** When the nearest timed line above `lineIndex` starts, or 0 if there is none. */
+export function leadInTime(timeline: TimelineRow[], lineIndex: number): number {
+  let time = 0;
+  for (const row of timeline) {
+    if (row.kind !== "line") continue;
+    if (row.lineIndex >= lineIndex) break;
+    time = row.stamps[0]?.t ?? time;
+  }
+  return time;
+}
+
 /** Every event with the offset baked in, in time order: what gets saved. */
 export function finalizeSyncEvents(events: SyncEvent[], offset: number): SyncEvent[] {
   return events

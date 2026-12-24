@@ -1,5 +1,18 @@
 import { z } from "zod";
 import type { Setlist } from "$lib/data/setlist";
+
+// Relative, not $lib: vite.config.ts loads this file before $lib exists.
+import { KARAOKE_FONT_CHOICES } from "../data/karaoke-font";
+import { KARAOKE_LOOKS } from "../data/karaoke-look";
+import { DEFAULT_FINALE, FINALE_INTENSITIES, FINALE_STYLES } from "../data/finale";
+import { DEFAULT_PARTY_CUES } from "../data/party-cues";
+import { DEFAULT_START_SCREEN, START_STYLES } from "../data/start-screen";
+import {
+  DEFAULT_OPENING,
+  DEFAULT_TRANSITION,
+  TRANSITION_LOOKS,
+  TRANSITION_SOUNDS,
+} from "../data/transition";
 import type { Song } from "$lib/data/song";
 
 const syncEventSchema = z.union([
@@ -8,6 +21,7 @@ const syncEventSchema = z.union([
     lineIndex: z.number().int(),
     lineText: z.string(),
     t: z.number(),
+    together: z.boolean().optional(),
   }),
   z.object({ kind: z.literal("silence"), t: z.number() }),
 ]);
@@ -26,15 +40,117 @@ const songSchema = z.object({
   tempo: z.number().nullable().default(null),
   chords: z.string().default(""),
   notes: z.string().default(""),
+  karaokeLook: z.enum(KARAOKE_LOOKS).default("auto"),
+  karaokeVideo: z.boolean().default(false),
+  karaokeFont: z.enum(KARAOKE_FONT_CHOICES).catch("default"),
   createdAt: z.number(),
   updatedAt: z.number(),
   lastPlayedAt: z.number().nullable().default(null),
+});
+
+const playRangeSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("sung") }),
+  z.object({ kind: z.literal("full") }),
+  z.object({ kind: z.literal("custom"), start: z.number(), end: z.number().nullable() }),
+]);
+
+const transitionSchema = z.object({
+  look: z.enum([...TRANSITION_LOOKS, "surprise"]).catch("none"),
+  // A sound since retired (church bells, the air horn) falls back to the look's own.
+  sound: z.enum([...TRANSITION_SOUNDS, "match"]).catch("match"),
+  fadeSongs: z.boolean().optional(),
+  mixSeconds: z.number().optional(),
+});
+
+const backdropSchema = z.object({
+  youtubeId: z.string().min(1),
+  label: z.string(),
+  volume: z.number().min(0).max(100).optional(),
+  start: z.number().min(0).optional(),
+  end: z.number().nullable().optional(),
+});
+
+const mixSchema = z.object({
+  clips: z.record(
+    z.string(),
+    z.object({
+      gap: z.number(),
+      fadeIn: z.number().min(0),
+      fadeOut: z.number().min(0),
+      fadeInMiddle: z.number().min(0).max(1).optional(),
+      fadeOutMiddle: z.number().min(0).max(1).optional(),
+      volume: z.number().min(0),
+      firstLineAt: z.number().min(0).optional(),
+    })
+  ),
+  sounds: z.array(
+    z.object({
+      id: z.string().min(1),
+      sound: z.enum(TRANSITION_SOUNDS).exclude(["none"]),
+      clipKey: z.string(),
+      offset: z.number(),
+      length: z.number().positive().optional(),
+      volume: z.number().min(0),
+    })
+  ),
+  rangesBefore: z.record(z.string(), playRangeSchema).default({}),
+});
+
+const startTextsSchema = z
+  .object({
+    top: z.string().optional(),
+    title: z.string().optional(),
+    note: z.string().optional(),
+    button: z.string().optional(),
+  })
+  .default({});
+
+const startScreenSchema = z.object({
+  style: z.enum(START_STYLES).catch("marquee"),
+  texts: z.object({
+    marquee: startTextsSchema,
+    ribbon: startTextsSchema,
+    ticket: startTextsSchema,
+    bauble: startTextsSchema,
+  }),
+  showSongs: z.boolean().default(true),
+});
+
+const partyCuesSchema = z.object({
+  on: z.boolean().default(false),
+  words: z.array(z.string()).default([]),
+});
+
+const finaleSchema = z.object({
+  style: z.enum(FINALE_STYLES).catch("party"),
+  intensity: z.enum(FINALE_INTENSITIES).catch("festive"),
+  parts: z.object({
+    lights: z.boolean().default(true),
+    snow: z.boolean().default(true),
+    snowdrift: z.boolean().default(true),
+    fireworks: z.boolean().default(true),
+    sleigh: z.boolean().default(true),
+  }),
+  message: z.string().default(""),
+  note: z.string().default(""),
+  overLastSong: z.boolean().default(true),
+  sound: z.enum(TRANSITION_SOUNDS).catch("ho-ho-ho"),
 });
 
 const setlistSchema = z.object({
   id: z.string().min(1),
   title: z.string(),
   songIds: z.array(z.string()).default([]),
+  ranges: z.record(z.string(), playRangeSchema).default({}),
+  transition: transitionSchema.default(DEFAULT_TRANSITION),
+  transitions: z.record(z.string(), transitionSchema).default({}),
+  opening: transitionSchema.default(DEFAULT_OPENING),
+  startScreen: startScreenSchema.default(DEFAULT_START_SCREEN),
+  partyCues: partyCuesSchema.default(DEFAULT_PARTY_CUES),
+  finale: finaleSchema.default(DEFAULT_FINALE),
+  lobby: backdropSchema.nullable().default(null),
+  ending: backdropSchema.nullable().default(null),
+  mix: mixSchema.nullable().optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });

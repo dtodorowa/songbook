@@ -3,6 +3,9 @@
   import { ExternalLink } from "lucide-svelte";
   import { Button } from "$lib/components/ui/button";
   import Field from "$lib/components/shared/Field.svelte";
+  import SegmentedToggle from "$lib/components/shared/SegmentedToggle.svelte";
+  import { KARAOKE_FONT_FACES, KARAOKE_FONTS } from "$lib/data/karaoke-font";
+  import { KARAOKE_PALETTES, PALETTE_LABELS, type KaraokeLook } from "$lib/data/karaoke-look";
   import type { SongDraft } from "$lib/data/song";
   import { cn } from "$lib/utils";
   import { INPUT, TEXTAREA, optionalNumber } from "$lib/utils/form-field";
@@ -86,6 +89,10 @@
   }
 
   const SECTION_TITLE = "m-0 font-serif text-2xl text-ink";
+  const LOOK_OPTIONS: { value: KaraokeLook; label: string }[] = [
+    { value: "auto", label: "Auto" },
+    ...KARAOKE_PALETTES.map((palette) => ({ value: palette, label: PALETTE_LABELS[palette] })),
+  ];
 </script>
 
 <form onsubmit={submit} novalidate class="flex max-w-3xl flex-col gap-10">
@@ -141,7 +148,7 @@
     <Field
       label="Lyrics"
       for="lyrics"
-      hint="One line per row. Blank lines are skipped when syncing."
+      hint="One line per row. Blank lines are skipped when syncing. Lines you keep hold on to their timing."
     >
       <textarea id="lyrics" bind:value={draft.lyrics} rows="14" class={TEXTAREA}></textarea>
     </Field>
@@ -181,6 +188,43 @@
         placeholder="Strumming pattern, where to breathe, tricky bits"
         class={TEXTAREA}></textarea>
     </Field>
+  </section>
+
+  <section class="flex flex-col gap-5">
+    <h2 class={SECTION_TITLE}>Karaoke</h2>
+    <Field
+      label="Lyrics font"
+      for="karaoke-font"
+      hint="To change the font for every song, use the font button in karaoke."
+    >
+      <select id="karaoke-font" bind:value={draft.karaokeFont} class={INPUT}>
+        <option value="default">Same as every song</option>
+        {#each KARAOKE_FONTS as font (font)}
+          <option value={font}>{KARAOKE_FONT_FACES[font].label}</option>
+        {/each}
+      </select>
+    </Field>
+    <Field
+      label="Christmas colour"
+      hint="Shows in Christmas mode. Auto takes turns through a setlist so neighbours differ."
+    >
+      <div class="flex">
+        <SegmentedToggle
+          label="Christmas colour"
+          options={LOOK_OPTIONS}
+          value={draft.karaokeLook}
+          onchange={(look) => (draft.karaokeLook = look)}
+        />
+      </div>
+    </Field>
+    <label class="flex cursor-pointer items-center gap-3 text-base text-ink">
+      <input
+        type="checkbox"
+        bind:checked={draft.karaokeVideo}
+        class="h-4 w-4 cursor-pointer accent-accent-purple"
+      />
+      Show the video behind the lyrics
+    </label>
   </section>
 
   <div class="flex items-center justify-end gap-2 border-t border-border pt-6">
