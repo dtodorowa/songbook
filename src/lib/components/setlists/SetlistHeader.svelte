@@ -4,7 +4,9 @@
   import BackLink from "$lib/components/shared/BackLink.svelte";
   import ConfirmDeleteDialog from "$lib/components/shared/ConfirmDeleteDialog.svelte";
   import SaveOfflineButton from "$lib/components/shared/SaveOfflineButton.svelte";
+  import type { SharedLook } from "$lib/data/setlist";
   import DownloadShowButton from "./DownloadShowButton.svelte";
+  import SetlistShareButton from "./SetlistShareButton.svelte";
   import SetlistMenu from "./SetlistMenu.svelte";
   import SetlistTitle from "./SetlistTitle.svelte";
 
@@ -19,6 +21,8 @@
     videoIds: readonly string[];
     isEmpty: boolean;
     compact: boolean;
+    shared: SharedLook | null;
+    onShare: (shared: SharedLook | null) => Promise<void>;
     onSing: () => void;
     onRename: (title: string) => void;
     onDelete: () => Promise<void>;
@@ -33,6 +37,8 @@
     videoIds,
     isEmpty,
     compact,
+    shared,
+    onShare,
     onSing,
     onRename,
     onDelete,
@@ -72,6 +78,7 @@
           <Mic class="h-4.5 w-4.5" />
           Sing
         </Button>
+        {#if !isEmpty}<SetlistShareButton {setlistId} {shared} {onShare} />{/if}
         <SaveOfflineButton youtubeIds={videoIds} />
         <DownloadShowButton
           {setlistId}

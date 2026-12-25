@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Setlist } from "$lib/data/setlist";
 
 // Relative, not $lib: vite.config.ts loads this file before $lib exists.
-import { KARAOKE_FONT_CHOICES } from "../data/karaoke-font";
+import { DEFAULT_KARAOKE_FONT, KARAOKE_FONT_CHOICES, KARAOKE_FONTS } from "../data/karaoke-font";
 import { KARAOKE_LOOKS } from "../data/karaoke-look";
 import { DEFAULT_FINALE, FINALE_INTENSITIES, FINALE_STYLES } from "../data/finale";
 import { DEFAULT_PARTY_CUES } from "../data/party-cues";
@@ -137,6 +137,10 @@ const finaleSchema = z.object({
   sound: z.enum(TRANSITION_SOUNDS).catch("ho-ho-ho"),
 });
 
+const sharedLookSchema = z.object({
+  font: z.enum(KARAOKE_FONTS).catch(DEFAULT_KARAOKE_FONT),
+});
+
 const setlistSchema = z.object({
   id: z.string().min(1),
   title: z.string(),
@@ -151,6 +155,8 @@ const setlistSchema = z.object({
   lobby: backdropSchema.nullable().default(null),
   ending: backdropSchema.nullable().default(null),
   mix: mixSchema.nullable().optional(),
+  christmas: z.boolean().optional(),
+  shared: sharedLookSchema.nullable().optional(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });

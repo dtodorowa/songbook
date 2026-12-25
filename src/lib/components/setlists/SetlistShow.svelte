@@ -6,6 +6,7 @@
   import StartScreen from "$lib/components/start/StartScreen.svelte";
   import { primeWhoosh } from "$lib/audio/whoosh";
   import type { FinaleSettings } from "$lib/data/finale";
+  import type { KaraokeFontChoice } from "$lib/data/karaoke-font";
   import type { PartyCues } from "$lib/data/party-cues";
   import type { SetlistBackdrop } from "$lib/data/setlist";
   import { keepsVideoBright, type StartScreenSettings } from "$lib/data/start-screen";
@@ -40,6 +41,8 @@
     /** Called when the last song is over, with how long the end screen has been up already. */
     onEnding?: (shownSeconds: number) => void;
     onExit: () => void;
+    /** Takes a font picked mid-run. Without it the song in the library is changed. */
+    onSongFontChange?: (songId: string, font: KaraokeFontChoice) => void;
   };
   let {
     title,
@@ -55,6 +58,7 @@
     finale,
     onEnding,
     onExit,
+    onSongFontChange,
   }: Props = $props();
 
   const facts = $derived({ title, songs: creditsFor(entries).map((credit) => credit.title) });
@@ -161,6 +165,7 @@
       onSungOut={followSinging}
       onExit={close}
       onFinish={finishSinging}
+      {onSongFontChange}
     />
   </div>
 {/if}

@@ -5,6 +5,7 @@ import path from "node:path";
 import type { Plugin } from "vite";
 import { parseBackup } from "../src/lib/utils/backup";
 import { snapshotName, snapshotsToPrune } from "../src/lib/utils/library-snapshots";
+import { sharedShowFrom } from "../src/lib/utils/shared-show";
 import { fromThisMachine, send } from "./local-endpoint";
 
 // Serves the library file on disk to the app, so songs live in the project folder
@@ -12,6 +13,7 @@ import { fromThisMachine, send } from "./local-endpoint";
 // and the app falls back to IndexedDB alone. Why this exists: docs/library-file.md.
 
 export const LIBRARY_ENDPOINT = "/api/library";
+const SHARED_ENDPOINT = "/api/shared";
 
 async function readBody(request: IncomingMessage): Promise<string> {
   const chunks: Buffer[] = [];
@@ -81,12 +83,25 @@ export function libraryFile(file: string): Plugin {
     send(response, 405, { error: "Use GET or PUT." });
   }
 
+  async function handleShared(request: IncomingMessage, response: ServerResponse) {
+    const parsed = parseBackup((await readIfExists(file)) ?? "");
+    const setlistId = (request.url ?? "").split("?")[0].slice(1);
+    const show = parsed.ok ? sharedShowFrom(parsed, setlistId) : null;
+    if (!show) return send(response, 404, { error: "Nothing is shared here." });
+    send(response, 200, show);
+  }
+
   return {
     name: "songbook-library-file",
     apply: "serve",
     configureServer(server) {
       server.middlewares.use(LIBRARY_ENDPOINT, (request, response) => {
         handle(request, response).catch((error: Error) =>
+          send(response, 500, { error: error.message })
+        );
+      });
+      server.middlewares.use(SHARED_ENDPOINT, (request, response) => {
+        handleShared(request, response).catch((error: Error) =>
           send(response, 500, { error: error.message })
         );
       });

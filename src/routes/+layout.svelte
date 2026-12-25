@@ -8,6 +8,7 @@
   import "@fontsource-variable/caveat/wght.css";
   import "@fontsource/lobster/400.css";
   import { onMount, type Snippet } from "svelte";
+  import { page } from "$app/state";
   import Sidebar from "$lib/components/shared/Sidebar.svelte";
   import MobileNav from "$lib/components/shared/MobileNav.svelte";
   import PageColumnSheet from "$lib/components/shared/PageColumnSheet.svelte";
@@ -18,12 +19,14 @@
   import { offlineVideos } from "$lib/stores/offlineVideos.svelte";
   import { themeState } from "$lib/stores/theme.svelte";
   import { xmasState } from "$lib/stores/xmas.svelte";
+  import { isGuestRoute } from "$lib/utils/shared-show";
   import { categoryCounts } from "$lib/utils/song-library";
   import type { LayoutData } from "./$types";
 
   type Props = { data: LayoutData; children: Snippet };
   let { data, children }: Props = $props();
 
+  const isGuest = $derived(isGuestRoute(page.route.id));
   const categories = $derived(categoryCounts(data.songs));
 
   onMount(() => {
@@ -44,8 +47,10 @@
   });
 </script>
 
-<PageColumnSheet />
-<Sidebar {categories} />
-<MobileNav />
+{#if !isGuest}
+  <PageColumnSheet />
+  <Sidebar {categories} />
+  <MobileNav />
+{/if}
 {@render children()}
-{#if xmasState.on}<XmasMode />{/if}
+{#if xmasState.on && !isGuest}<XmasMode />{/if}

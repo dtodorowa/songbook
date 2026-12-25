@@ -1,7 +1,7 @@
 import { DEFAULT_FINALE } from "$lib/data/finale";
 import { DEFAULT_PARTY_CUES } from "$lib/data/party-cues";
 import { DEFAULT_START_SCREEN } from "$lib/data/start-screen";
-import type { PlayRange, Setlist, SetlistBackdrop } from "$lib/data/setlist";
+import type { PlayRange, Setlist, SetlistBackdrop, SharedLook } from "$lib/data/setlist";
 import { DEFAULT_OPENING, DEFAULT_TRANSITION, type Transition } from "$lib/data/transition";
 import { libraryFile } from "$lib/stores/libraryFile.svelte";
 import { db } from "./database";
@@ -113,5 +113,28 @@ export async function saveSetlistMix(
   saved: Pick<Setlist, "songIds" | "ranges" | "mix">
 ): Promise<void> {
   await db.setlists.update(id, { ...saved, updatedAt: Date.now() });
+  libraryFile.save();
+}
+
+export async function saveSetlistChristmas(id: string, christmas: boolean): Promise<void> {
+  await db.setlists.update(id, { christmas, updatedAt: Date.now() });
+  libraryFile.save();
+}
+
+/**
+ * Opens the setlist's public link. The Christmas look is settled with it, since a guest has
+ * no Christmas mode for an undecided setlist to follow.
+ */
+export async function shareSetlist(
+  id: string,
+  shared: SharedLook,
+  christmas: boolean
+): Promise<void> {
+  await db.setlists.update(id, { shared, christmas, updatedAt: Date.now() });
+  libraryFile.save();
+}
+
+export async function stopSharingSetlist(id: string): Promise<void> {
+  await db.setlists.update(id, { shared: null, updatedAt: Date.now() });
   libraryFile.save();
 }

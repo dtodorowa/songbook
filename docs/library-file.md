@@ -39,6 +39,12 @@ The route needs these environment variables in the Vercel project:
 
 Each browser asks for the passphrase once, on the Backup page, and keeps it in `localStorage`. Until then it works from IndexedDB alone, and edits made meanwhile are merged in when it unlocks.
 
+### Sharing one setlist
+
+Share on a setlist makes a public link, `/share/<setlist id>`, with a preview, its songs and a Sing button. `GET /api/shared/<setlist id>` answers without the passphrase, but only for a setlist that is shared, and only with that setlist and its songs. Chords, notes and categories are left out. Stop sharing closes the link right away.
+
+Guests hear the YouTube videos with the setlist's transitions, because a mix plays audio files that only exist on your computer. Whether it looks like Christmas is the setlist's own setting. The font for every song is saved when you make the link.
+
 ### In dev
 
 Pull the variables with `vercel env pull .env.local` and `npm run dev` uses the same Upstash library as the deployed app: the Vite plugin steps aside whenever an Upstash URL is set. Without them, dev keeps the file on disk described above, a separate copy you move with a backup file.

@@ -1,5 +1,5 @@
 import { sungWindow, type SungWindow } from "$lib/data/lyrics-sync";
-import { SUNG_PART, type PlayRange, type Setlist } from "$lib/data/setlist";
+import { repeatKey, songIdOf, SUNG_PART, type PlayRange, type Setlist } from "$lib/data/setlist";
 import type { Song } from "$lib/data/song";
 import type { VideoLengths } from "./video-length";
 
@@ -11,17 +11,6 @@ export type SetlistEntry = {
   window: SungWindow | null;
   range: PlayRange;
 };
-
-const REPEAT_SEPARATOR = "#";
-
-// Random rather than counted, so a new repeat never picks up a removed one's settings.
-function repeatKey(songId: string): string {
-  return `${songId}${REPEAT_SEPARATOR}${crypto.randomUUID()}`;
-}
-
-function songIdOf(key: string): string {
-  return key.split(REPEAT_SEPARATOR)[0];
-}
 
 /** A key for the same song to be in the setlist once more. */
 export function anotherKeyFor(key: string): string {

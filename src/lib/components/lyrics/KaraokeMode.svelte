@@ -16,7 +16,7 @@
   import type { KaraokeFontChoice } from "$lib/data/karaoke-font";
   import type { KaraokePalette } from "$lib/data/karaoke-look";
   import { karaokeLightState } from "$lib/stores/karaokeLight.svelte";
-  import { xmasState } from "$lib/stores/xmas.svelte";
+  import { useFestive } from "$lib/stores/festive.svelte";
   import { cn } from "$lib/utils";
   import { PRESS } from "$lib/utils/press";
   import type { UpcomingLine } from "$lib/utils/karaoke-slots";
@@ -80,7 +80,8 @@
     cues,
   }: Props = $props();
 
-  const festive = $derived(xmasState.on);
+  const christmas = useFestive();
+  const festive = $derived(christmas.on);
   let seeks = $state(0);
   function seek(seconds: number) {
     onSeek(seconds);

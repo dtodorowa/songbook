@@ -12,6 +12,7 @@
   import EmptyState from "$lib/components/shared/EmptyState.svelte";
   import PageColumn from "$lib/components/shared/PageColumn.svelte";
   import SetlistHeader from "$lib/components/setlists/SetlistHeader.svelte";
+  import SetlistChristmasToggle from "$lib/components/setlists/SetlistChristmasToggle.svelte";
   import SetlistCuesEditor from "$lib/components/setlists/SetlistCuesEditor.svelte";
   import SetlistFinaleEditor from "$lib/components/setlists/SetlistFinaleEditor.svelte";
   import SetlistBackdropPicker from "$lib/components/setlists/SetlistBackdropPicker.svelte";
@@ -33,6 +34,9 @@
     saveSetlistRanges,
     saveSetlistSongs,
     saveSetlistScreens,
+    saveSetlistChristmas,
+    shareSetlist,
+    stopSharingSetlist,
     saveSetlistTransitions,
     type SetlistScreens,
     type SetlistTransitionChoices,
@@ -40,13 +44,15 @@
   } from "$lib/db/setlists";
   import { setKaraokeFont, setKaraokeLook, setKaraokeVideo, SONGS_DEPENDENCY } from "$lib/db/songs";
   import type { KaraokeFontChoice } from "$lib/data/karaoke-font";
-  import type { PlayRange, SetlistBackdrop } from "$lib/data/setlist";
+  import type { PlayRange, SetlistBackdrop, SharedLook } from "$lib/data/setlist";
   import type { Song } from "$lib/data/song";
   import { DEFAULT_FINALE } from "$lib/data/finale";
   import { DEFAULT_PARTY_CUES } from "$lib/data/party-cues";
   import { DEFAULT_START_SCREEN } from "$lib/data/start-screen";
   import { DEFAULT_OPENING, DEFAULT_TRANSITION, SILENT_OPENING } from "$lib/data/transition";
   import { provideKaraokeTextSize } from "$lib/stores/karaokeTextSize.svelte";
+  import { provideFestive } from "$lib/stores/festive.svelte";
+  import { xmasState } from "$lib/stores/xmas.svelte";
   import { songAudioState } from "$lib/stores/songAudio.svelte";
   import { videoLengthsState } from "$lib/stores/videoLengths.svelte";
   import { cn } from "$lib/utils";
@@ -89,6 +95,8 @@
     songs: () => entries.map((entry) => entry.song),
     isSetlist: true,
   });
+  const christmas = $derived(setlist.christmas ?? xmasState.on);
+  provideFestive(() => christmas);
   const entryKeys = $derived(entries.map((entry) => entry.key));
   const startScreen = $derived(knownStartScreen(setlist.startScreen ?? DEFAULT_START_SCREEN));
   const partyCues = $derived(setlist.partyCues ?? DEFAULT_PARTY_CUES);
@@ -260,6 +268,17 @@
     await invalidate(SONGS_DEPENDENCY);
   }
 
+  async function changeChristmas(next: boolean) {
+    await saveSetlistChristmas(setlist.id, next);
+    await invalidate(SETLISTS_DEPENDENCY);
+  }
+
+  async function share(shared: SharedLook | null) {
+    if (shared) await shareSetlist(setlist.id, shared, christmas);
+    else await stopSharingSetlist(setlist.id);
+    await invalidate(SETLISTS_DEPENDENCY);
+  }
+
   async function rename(title: string) {
     await renameSetlist(setlist.id, title);
     await invalidate(SETLISTS_DEPENDENCY);
@@ -284,6 +303,8 @@
     {videoIds}
     isEmpty={!entries.length}
     compact={editingMix}
+    shared={setlist.shared ?? null}
+    onShare={share}
     onSing={() => sing(0, true)}
     onRename={rename}
     onDelete={remove}
@@ -307,6 +328,7 @@
     class={cn("flex flex-col", editingMix ? "mt-4 flex-1" : "mt-8 gap-12")}
   >
     {#if tab === "songs"}
+      <SetlistChristmasToggle on={christmas} onChange={changeChristmas} />
       {#if entries.length}
         <ol class={cn("list-none p-0", PAGE_ROWS_BLEED)}>
           {#each entries as entry, index (entry.key)}

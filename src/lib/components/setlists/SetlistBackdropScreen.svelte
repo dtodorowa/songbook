@@ -6,7 +6,7 @@
   import { CLASSIC_SCENE, PALETTE_SCENES } from "$lib/components/lyrics/karaoke-scenes";
   import YouTubePlayer from "$lib/components/player/YouTubePlayer.svelte";
   import type { SetlistBackdrop } from "$lib/data/setlist";
-  import { xmasState } from "$lib/stores/xmas.svelte";
+  import { useFestive } from "$lib/stores/festive.svelte";
   import { cn } from "$lib/utils";
   import { PRESS } from "$lib/utils/press";
   import { backdropStretch, backdropVolume } from "$lib/utils/setlist-backdrop";
@@ -38,7 +38,8 @@
 
   const AFTER_SONG_FADE = { duration: 1200 };
 
-  const festive = $derived(xmasState.on);
+  const christmas = useFestive();
+  const festive = $derived(christmas.on);
   const scene = $derived(festive ? PALETTE_SCENES.midnight : CLASSIC_SCENE);
 </script>
 

@@ -1,4 +1,5 @@
 import type { FinaleSettings } from "./finale";
+import type { KaraokeFont } from "./karaoke-font";
 import type { SetlistMix } from "./mix";
 import type { PartyCues } from "./party-cues";
 import type { StartScreenSettings } from "./start-screen";
@@ -25,6 +26,20 @@ export type SetlistBackdrop = {
   /** Seconds into the video the loop goes back from. Unset or null is the end of the video. */
   end?: number | null;
 };
+
+/** The font for every song on the device that shared it, since guests have no settings of their own. */
+export type SharedLook = { font: KaraokeFont };
+
+const REPEAT_SEPARATOR = "#";
+
+// Random rather than counted, so a new repeat never picks up a removed one's settings.
+export function repeatKey(songId: string): string {
+  return `${songId}${REPEAT_SEPARATOR}${crypto.randomUUID()}`;
+}
+
+export function songIdOf(key: string): string {
+  return key.split(REPEAT_SEPARATOR)[0];
+}
 
 /** An ordered run of songs to sing one after another, e.g. a Christmas night. */
 export type Setlist = {
@@ -55,6 +70,10 @@ export type Setlist = {
   ending: SetlistBackdrop | null;
   /** The songs arranged by hand on a timeline. Unset plays the transitions instead. */
   mix?: SetlistMix | null;
+  /** Sung with the Christmas look or without it. Unset follows the app's Christmas mode. */
+  christmas?: boolean;
+  /** Set while anyone with the link can sing it. Unset keeps it private. */
+  shared?: SharedLook | null;
   createdAt: number;
   updatedAt: number;
 };

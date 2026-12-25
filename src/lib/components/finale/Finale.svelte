@@ -3,7 +3,7 @@
   import KaraokeLights from "$lib/components/lyrics/KaraokeLights.svelte";
   import { playTransitionSound } from "$lib/audio/transition-sounds";
   import type { FinaleSettings } from "$lib/data/finale";
-  import { xmasState } from "$lib/stores/xmas.svelte";
+  import { useFestive } from "$lib/stores/festive.svelte";
   import type { Credit } from "$lib/utils/finale";
   import FinaleCredits from "./FinaleCredits.svelte";
   import FinaleFireworks from "./FinaleFireworks.svelte";
@@ -20,6 +20,7 @@
   };
   let { settings, credits, miniature = false }: Props = $props();
 
+  const christmas = useFestive();
   const message = $derived(settings.message.trim());
   const note = $derived(settings.note.trim());
 
@@ -42,5 +43,5 @@
     <FinaleParty {settings} {message} {note} silent={miniature} />
   {/if}
   <!-- Back on top of whatever the ending laid over the screen's own string. -->
-  {#if !miniature && xmasState.on && settings.style !== "party"}<KaraokeLights />{/if}
+  {#if !miniature && christmas.on && settings.style !== "party"}<KaraokeLights />{/if}
 </div>

@@ -5,6 +5,8 @@
   import { DEFAULT_PARTY_CUES } from "$lib/data/party-cues";
   import { DEFAULT_START_SCREEN } from "$lib/data/start-screen";
   import { provideKaraokeTextSize } from "$lib/stores/karaokeTextSize.svelte";
+  import { provideFestive } from "$lib/stores/festive.svelte";
+  import { xmasState } from "$lib/stores/xmas.svelte";
   import { offlineVideos } from "$lib/stores/offlineVideos.svelte";
   import { songAudioState } from "$lib/stores/songAudio.svelte";
   import { creditsFor, finaleVideoSeconds, knownFinale } from "$lib/utils/finale";
@@ -25,6 +27,7 @@
     songs: () => entries.map((entry) => entry.song),
     isSetlist: true,
   });
+  provideFestive(() => setlist.christmas ?? xmasState.on);
   const finale = $derived(knownFinale(setlist.finale ?? DEFAULT_FINALE));
   const mix = $derived(
     setlist.mix ? timelineFrom(entries, setlist.mix, songAudioState.lengths) : null

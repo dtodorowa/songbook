@@ -12,7 +12,7 @@
   import { karaokeLightState } from "$lib/stores/karaokeLight.svelte";
   import { useKaraokeTextSize } from "$lib/stores/karaokeTextSize.svelte";
   import type { SingAlong } from "$lib/stores/singAlong.svelte";
-  import { xmasState } from "$lib/stores/xmas.svelte";
+  import { useFestive } from "$lib/stores/festive.svelte";
   import { cn } from "$lib/utils";
   import { karaokeFontStyle, resolveKaraokeFont } from "$lib/utils/karaoke-font";
   import type { UpcomingLine } from "$lib/utils/karaoke-slots";
@@ -62,7 +62,8 @@
     onSelectLine,
   }: Props = $props();
 
-  const festive = $derived(xmasState.on);
+  const christmas = useFestive();
+  const festive = $derived(christmas.on);
   const scene = $derived(festive ? PALETTE_SCENES[palette] : CLASSIC_SCENE);
 
   const font = $derived(resolveKaraokeFont(songFont, karaokeFontState.everySong));

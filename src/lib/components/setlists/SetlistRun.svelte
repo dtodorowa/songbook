@@ -54,6 +54,8 @@
     onExit: () => void;
     /** Called instead of exiting when the last song ends, to stay fullscreen for what's next. */
     onFinish?: () => void;
+    /** Takes a font picked mid-run. Without it the song in the library is changed. */
+    onSongFontChange?: (songId: string, font: KaraokeFontChoice) => void;
   };
   let {
     entries,
@@ -66,6 +68,7 @@
     onSungOut,
     onExit,
     onFinish,
+    onSongFontChange,
   }: Props = $props();
 
   /** The most music a sung part has left after its last line. */
@@ -185,6 +188,7 @@
   );
 
   async function changeFont(font: KaraokeFontChoice) {
+    if (onSongFontChange) return onSongFontChange(shownEntry.song.id, font);
     await setKaraokeFont(shownEntry.song.id, font);
     await invalidate(SONGS_DEPENDENCY);
   }
