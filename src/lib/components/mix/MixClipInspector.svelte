@@ -8,7 +8,7 @@
   import { INPUT } from "$lib/utils/form-field";
   import type { PlacedClip } from "$lib/utils/mix-timeline";
   import { chosenFirstLine, linesOfClip } from "$lib/utils/mix-view";
-  import MixSlider from "./MixSlider.svelte";
+  import LabeledSlider from "$lib/components/shared/LabeledSlider.svelte";
 
   type Props = {
     editor: MixEditor;
@@ -35,7 +35,7 @@
 </script>
 
 <h3 class="m-0 truncate text-lg text-ink" {title}>{title}</h3>
-<MixSlider
+<LabeledSlider
   label="Volume"
   shown="{Math.round(clip.volume * 100)}%"
   value={clip.volume}
@@ -46,7 +46,7 @@
   onDrop={editor.drop}
 />
 <div class="grid grid-cols-2 gap-4">
-  <MixSlider
+  <LabeledSlider
     label="Fade in"
     shown="{clip.fadeIn.toFixed(1)}s"
     value={clip.fadeIn}
@@ -56,7 +56,7 @@
     onSlide={(seconds) => editor.previewFade("fadeIn", seconds)}
     onDrop={editor.drop}
   />
-  <MixSlider
+  <LabeledSlider
     label="Fade out"
     shown="{clip.fadeOut.toFixed(1)}s"
     value={clip.fadeOut}

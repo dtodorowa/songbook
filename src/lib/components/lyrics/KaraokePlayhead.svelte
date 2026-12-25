@@ -24,7 +24,7 @@
   }
 </script>
 
-<div class="flex items-center gap-4 text-base text-white/80 tabular-nums">
+<div class="flex items-center gap-4 text-base text-stage-ink/80 tabular-nums">
   <span class="w-14 text-right">{formatSyncTime(shown)}</span>
   <input
     type="range"
@@ -37,7 +37,7 @@
     onkeydown={keepArrows}
     aria-label="Playhead"
     aria-valuetext={formatSyncTime(shown)}
-    class="h-11 min-w-0 flex-1 cursor-pointer accent-white"
+    class="h-11 min-w-0 flex-1 cursor-pointer accent-stage-ink"
   />
   <span class="w-14">{formatSyncTime(end)}</span>
 </div>

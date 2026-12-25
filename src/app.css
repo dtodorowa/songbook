@@ -7,6 +7,9 @@
 /* A page that covers the whole window, navigation included. */
 @custom-variant window-filled (html:has([data-window-filled]) &);
 
+/* Inside a karaoke screen switched to dark words on white (stores/karaokeLight.svelte.ts). */
+@custom-variant stage-light (&:is([data-stage-light] *));
+
 /* Room enough for the mix editor without scrolling. */
 @custom-variant tall-desktop (@media (min-width: 48rem) and (min-height: 38rem));
 
@@ -44,6 +47,7 @@
   --color-brand: hsl(var(--brand));
   --color-brand-foreground: hsl(var(--brand-foreground));
   --color-canvas: hsl(var(--canvas));
+  --color-stage-ink: var(--stage-ink);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -156,6 +160,13 @@
 }
 
 @layer base {
+  /* The karaoke screen's words and controls. */
+  :root {
+    --stage-ink: #fff;
+  }
+  [data-stage-light] {
+    --stage-ink: #0a0a0a;
+  }
   * {
     @apply border-border;
   }

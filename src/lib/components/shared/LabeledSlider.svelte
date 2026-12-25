@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { HTMLInputAttributes } from "svelte/elements";
 
-  // A labelled slider in the settings panel, with its value written out beside the label.
+  // A slider with its value written out beside the label.
   type Props = {
     label: string;
     shown: string;
     onSlide: (value: number) => void;
-    onDrop: () => void;
+    /** When the slider is let go, for changes only worth saving then. */
+    onDrop?: () => void;
   } & Pick<HTMLInputAttributes, "value" | "min" | "max" | "step">;
   let { label, shown, onSlide, onDrop, ...range }: Props = $props();
 </script>

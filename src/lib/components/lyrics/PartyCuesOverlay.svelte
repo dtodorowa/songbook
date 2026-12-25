@@ -23,11 +23,11 @@
 </script>
 
 <div
-  class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 to-transparent to-50% [container-type:size]"
+  class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 to-transparent stage-light:from-transparent to-50% [container-type:size]"
 >
   {#key turn}
     <p
-      class="absolute inset-x-0 bottom-[13cqh] m-0 text-center leading-none whitespace-nowrap text-white [text-shadow:0_0.04em_0_#b91c1c,0_0.08em_0.3em_rgba(0,0,0,0.8)]"
+      class="absolute inset-x-0 bottom-[13cqh] m-0 text-center leading-none whitespace-nowrap text-stage-ink [text-shadow:0_0.04em_0_#b91c1c,0_0.08em_0.3em_rgba(0,0,0,0.8)] stage-light:text-red-700 stage-light:[text-shadow:none]"
       style="font-family: {KARAOKE_FONT_FACES.retro.family}; font-size: {size}cqw;"
       in:fly={{ y: 60, duration: 450, delay: 150 }}
       out:fade={{ duration: 200 }}

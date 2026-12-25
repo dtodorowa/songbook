@@ -4,6 +4,7 @@
   import { DEFAULT_FINALE } from "$lib/data/finale";
   import { DEFAULT_PARTY_CUES } from "$lib/data/party-cues";
   import { DEFAULT_START_SCREEN } from "$lib/data/start-screen";
+  import { provideKaraokeTextSize } from "$lib/stores/karaokeTextSize.svelte";
   import { offlineVideos } from "$lib/stores/offlineVideos.svelte";
   import { songAudioState } from "$lib/stores/songAudio.svelte";
   import { creditsFor, finaleVideoSeconds, knownFinale } from "$lib/utils/finale";
@@ -19,6 +20,11 @@
 
   const setlist = $derived(data.setlist);
   const entries = $derived(setlistEntries(setlist.songIds, data.songs, setlist.ranges));
+  provideKaraokeTextSize({
+    key: () => setlist.id,
+    songs: () => entries.map((entry) => entry.song),
+    isSetlist: true,
+  });
   const finale = $derived(knownFinale(setlist.finale ?? DEFAULT_FINALE));
   const mix = $derived(
     setlist.mix ? timelineFrom(entries, setlist.mix, songAudioState.lengths) : null

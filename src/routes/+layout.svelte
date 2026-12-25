@@ -13,6 +13,8 @@
   import PageColumnSheet from "$lib/components/shared/PageColumnSheet.svelte";
   import XmasMode from "$lib/components/shared/XmasMode.svelte";
   import { karaokeFontState } from "$lib/stores/karaokeFont.svelte";
+  import { karaokeLightState } from "$lib/stores/karaokeLight.svelte";
+  import { karaokeTextScales } from "$lib/stores/karaokeTextSize.svelte";
   import { offlineVideos } from "$lib/stores/offlineVideos.svelte";
   import { themeState } from "$lib/stores/theme.svelte";
   import { xmasState } from "$lib/stores/xmas.svelte";
@@ -28,6 +30,8 @@
     themeState.init();
     xmasState.init();
     karaokeFontState.init();
+    karaokeLightState.init();
+    karaokeTextScales.init();
     offlineVideos.check();
   });
 

@@ -7,7 +7,7 @@
   import { cn } from "$lib/utils";
   import { INPUT } from "$lib/utils/form-field";
   import type { PlacedSound } from "$lib/utils/mix-timeline";
-  import MixSlider from "./MixSlider.svelte";
+  import LabeledSlider from "$lib/components/shared/LabeledSlider.svelte";
 
   type Props = { editor: MixEditor; sound: PlacedSound };
   let { editor, sound }: Props = $props();
@@ -29,7 +29,7 @@
     <option value={choice}>{SOUND_LABELS[choice]}</option>
   {/each}
 </select>
-<MixSlider
+<LabeledSlider
   label="Volume"
   shown="{Math.round(sound.volume * 100)}%"
   value={sound.volume}

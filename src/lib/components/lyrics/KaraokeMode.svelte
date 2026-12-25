@@ -3,9 +3,19 @@
   // sing-along state; the host owns the player and forwards play/pause.
   import { onMount, type Snippet } from "svelte";
   import { fade } from "svelte/transition";
-  import { ALargeSmall, ChevronsRight, Pause, Play, SkipForward, X } from "lucide-svelte";
+  import {
+    ALargeSmall,
+    ChevronsRight,
+    Moon,
+    Pause,
+    Play,
+    SkipForward,
+    Sun,
+    X,
+  } from "lucide-svelte";
   import type { KaraokeFontChoice } from "$lib/data/karaoke-font";
   import type { KaraokePalette } from "$lib/data/karaoke-look";
+  import { karaokeLightState } from "$lib/stores/karaokeLight.svelte";
   import { xmasState } from "$lib/stores/xmas.svelte";
   import { cn } from "$lib/utils";
   import { PRESS } from "$lib/utils/press";
@@ -105,6 +115,12 @@
     hideTimer = setTimeout(() => (recentlyMoved = false), 2600);
   }
 
+  // Many laptops have no Home key, so L does the same.
+  function isLightKey(event: KeyboardEvent): boolean {
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return false;
+    return event.key === "Home" || event.key.toLowerCase() === "l";
+  }
+
   function exit() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     onExit();
@@ -125,6 +141,10 @@
       } else if (event.target instanceof Node && fontMenu?.contains(event.target)) {
         // Space and the arrows belong to the font menu while it has focus.
         return;
+      } else if (isLightKey(event)) {
+        // Home would otherwise also send a focused playhead back to the start.
+        event.preventDefault();
+        karaokeLightState.toggle();
       } else if (event.key === " " || event.key.toLowerCase() === "k") {
         event.preventDefault();
         onTogglePlay();
@@ -148,15 +168,16 @@
   });
 
   const ROUND_BUTTON =
-    "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-none bg-white/10 text-white transition hover:bg-white/20 active:scale-90 motion-reduce:active:scale-100";
+    "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-none bg-stage-ink/10 text-stage-ink transition hover:bg-stage-ink/20 active:scale-90 motion-reduce:active:scale-100";
   const PILL_BUTTON = cn(
-    "flex h-11 cursor-pointer items-center gap-2 rounded-lg border-none bg-white/10 px-4 font-sans text-base text-white/80 hover:bg-white/20 hover:text-white",
+    "flex h-11 cursor-pointer items-center gap-2 rounded-lg border-none bg-stage-ink/10 px-4 font-sans text-base text-stage-ink/80 hover:bg-stage-ink/20 hover:text-stage-ink",
     PRESS
   );
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
+  data-stage-light={karaokeLightState.on || undefined}
   class="fixed inset-0 z-[100] overflow-hidden font-sans select-none"
   onpointermove={bumpControls}
   onpointerdown={(event) => {
@@ -202,8 +223,8 @@
         <button
           type="button"
           onclick={() => (pickingFont = !pickingFont)}
-          title="Lyrics font"
-          aria-label="Lyrics font"
+          title="Lyrics font and size"
+          aria-label="Lyrics font and size"
           aria-expanded={pickingFont}
           class={ROUND_BUTTON}
         >
@@ -215,6 +236,23 @@
           </div>
         {/if}
       </div>
+      <button
+        type="button"
+        onclick={() => {
+          karaokeLightState.toggle();
+          bumpControls();
+        }}
+        title={karaokeLightState.on ? "Dark screen (L or Home)" : "Light screen (L or Home)"}
+        aria-label="Light screen"
+        aria-pressed={karaokeLightState.on}
+        class={ROUND_BUTTON}
+      >
+        {#if karaokeLightState.on}
+          <Moon class="h-5 w-5" />
+        {:else}
+          <Sun class="h-5 w-5" />
+        {/if}
+      </button>
       <button
         onclick={() => {
           onTogglePlay();
@@ -298,7 +336,7 @@
     )}
   >
     {#if !singAlong.isSynced && !video}
-      <p class="m-0 text-center text-sm text-white/50">
+      <p class="m-0 text-center text-sm text-stage-ink/50 stage-light:text-stage-ink/70">
         Not synced. Use the arrow keys or tap a line.
       </p>
     {/if}

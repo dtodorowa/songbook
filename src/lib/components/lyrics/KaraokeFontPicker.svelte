@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Check } from "lucide-svelte";
+  import LabeledSlider from "$lib/components/shared/LabeledSlider.svelte";
   import SegmentedToggle from "$lib/components/shared/SegmentedToggle.svelte";
   import {
     KARAOKE_FONT_FACES,
@@ -8,17 +9,29 @@
     type KaraokeFontChoice,
   } from "$lib/data/karaoke-font";
   import { karaokeFontState } from "$lib/stores/karaokeFont.svelte";
+  import { useKaraokeTextSize } from "$lib/stores/karaokeTextSize.svelte";
   import { cn } from "$lib/utils";
   import { karaokeFontStyle } from "$lib/utils/karaoke-font";
+  import {
+    MAX_TEXT_SCALE,
+    MIN_TEXT_SCALE,
+    RECOMMENDED_TEXT_SCALE,
+  } from "$lib/utils/karaoke-text-size";
   import { PRESS_FLAT } from "$lib/utils/press";
 
-  // Picks the lyric font from inside karaoke, so each choice shows on the real lyrics.
+  // Picks the lyric font and size from inside karaoke, so each choice shows on the real lyrics.
   type Props = {
     songFont: KaraokeFontChoice;
     onSongFontChange: (font: KaraokeFontChoice) => void;
     class?: string;
   };
   let { songFont, onSongFontChange, class: className = "" }: Props = $props();
+
+  const textSize = useKaraokeTextSize();
+  const isRecommendedSize = $derived(textSize.scale === RECOMMENDED_TEXT_SCALE);
+  const sizeShown = $derived(
+    isRecommendedSize ? "Recommended" : `${Math.round(textSize.scale * 100)}%`
+  );
 
   type Scope = "song" | "every";
   const SCOPES: { value: Scope; label: string }[] = [
@@ -55,12 +68,34 @@
 
 <div
   role="group"
-  aria-label="Lyrics font"
+  aria-label="Lyrics font and size"
   class={cn(
-    "flex max-h-[70vh] w-64 flex-col gap-2 overflow-y-auto rounded-2xl bg-card p-3 font-sans text-ink shadow-xl [text-shadow:none]",
+    "flex max-h-[70vh] w-80 flex-col gap-2 overflow-y-auto rounded-2xl bg-card p-3 font-sans text-ink shadow-xl [text-shadow:none]",
     className
   )}
 >
+  <div class="flex flex-col gap-1 px-3 pt-1 pb-2">
+    <LabeledSlider
+      label={textSize.isSetlist ? "Setlist text size" : "Text size"}
+      shown={sizeShown}
+      min={MIN_TEXT_SCALE}
+      max={MAX_TEXT_SCALE}
+      step={0.05}
+      value={textSize.scale}
+      onSlide={(scale) => textSize.choose(scale)}
+    />
+    <button
+      type="button"
+      disabled={isRecommendedSize}
+      onclick={() => textSize.choose(RECOMMENDED_TEXT_SCALE)}
+      class={cn(
+        "cursor-pointer self-start border-none bg-transparent p-0 text-base text-ink-muted hover:text-ink disabled:invisible",
+        PRESS_FLAT
+      )}
+    >
+      Use recommended
+    </button>
+  </div>
   <div class="flex">
     <SegmentedToggle
       label="Which songs the font is for"

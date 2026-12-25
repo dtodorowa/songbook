@@ -9,6 +9,8 @@
   import type { KaraokeFontChoice } from "$lib/data/karaoke-font";
   import type { KaraokePalette } from "$lib/data/karaoke-look";
   import { karaokeFontState } from "$lib/stores/karaokeFont.svelte";
+  import { karaokeLightState } from "$lib/stores/karaokeLight.svelte";
+  import { useKaraokeTextSize } from "$lib/stores/karaokeTextSize.svelte";
   import type { SingAlong } from "$lib/stores/singAlong.svelte";
   import { xmasState } from "$lib/stores/xmas.svelte";
   import { cn } from "$lib/utils";
@@ -65,15 +67,18 @@
 
   const font = $derived(resolveKaraokeFont(songFont, karaokeFontState.everySong));
   const fontStyle = $derived(karaokeFontStyle(font));
+  const textSize = useKaraokeTextSize();
 
   // Over a video the coloured glow alone can't carry the words, so a tight dark
   // shadow sits under it, and the waiting line is brighter than over a plain backdrop.
-  const LIT_LINE = "text-white [text-shadow:0_0_50px_var(--karaoke-glow)]";
+  const LIT_LINE =
+    "text-stage-ink [text-shadow:0_0_50px_var(--karaoke-glow)] stage-light:[text-shadow:none]";
   const LIT_LINE_OVER_VIDEO =
-    "text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.85),0_0_40px_var(--karaoke-glow)]";
+    "text-stage-ink [text-shadow:0_2px_8px_rgba(0,0,0,0.85),0_0_40px_var(--karaoke-glow)] stage-light:[text-shadow:0_0_12px_white]";
   // Faded with opacity, not a see-through colour, which shows where joined letters overlap.
-  const WAITING_LINE = "text-white opacity-15";
-  const WAITING_LINE_OVER_VIDEO = "text-white opacity-45 [text-shadow:0_2px_8px_black]";
+  const WAITING_LINE = "text-stage-ink opacity-15 stage-light:opacity-35";
+  const WAITING_LINE_OVER_VIDEO =
+    "text-stage-ink opacity-45 [text-shadow:0_2px_8px_black] stage-light:[text-shadow:0_0_12px_white]";
 
   function lineClass(lit: boolean): string {
     if (lit) return video ? LIT_LINE_OVER_VIDEO : LIT_LINE;
@@ -141,11 +146,15 @@
   });
 </script>
 
-<div class="absolute inset-0 overflow-hidden" style="--karaoke-glow: {scene.glow}">
+<div
+  data-stage-light={karaokeLightState.on || undefined}
+  class="absolute inset-0 overflow-hidden"
+  style="--karaoke-glow: {scene.glow}"
+>
   {#if video}
-    <!-- The video stays bright at the top and bottom and darkens behind the lyrics. -->
+    <!-- The video stays clear at the top and bottom and fades out behind the lyrics. -->
     <div
-      class="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.35)_0%,rgba(0,0,0,0.15)_22%,rgba(0,0,0,0.7)_38%,rgba(0,0,0,0.7)_66%,rgba(0,0,0,0.15)_80%,rgba(0,0,0,0.45)_100%)]"
+      class="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.35)_0%,rgba(0,0,0,0.15)_22%,rgba(0,0,0,0.7)_38%,rgba(0,0,0,0.7)_66%,rgba(0,0,0,0.15)_80%,rgba(0,0,0,0.45)_100%)] stage-light:bg-[linear-gradient(180deg,rgba(255,255,255,0.35)_0%,rgba(255,255,255,0.3)_10%,rgba(255,255,255,0.85)_25%,rgba(255,255,255,0.85)_75%,rgba(255,255,255,0.3)_90%,rgba(255,255,255,0.6)_100%)]"
     ></div>
   {:else}
     <!-- Two slow, counter-spinning conic gradients, heavily blurred, over near-black.
@@ -159,7 +168,8 @@
       class="absolute -inset-[25%] animate-[spin_40s_linear_infinite_reverse] opacity-30 blur-[130px] motion-reduce:animate-none"
       style="background: conic-gradient(from 120deg, {scene.back});"
     ></div>
-    <div class="absolute inset-0 bg-black/40"></div>
+    <!-- On the light screen a hint of the colours is left, so it stays as bright as it can. -->
+    <div class="absolute inset-0 bg-black/40 stage-light:bg-white/90"></div>
   {/if}
   {#if festive}<KaraokeLights />{/if}
   {#if effects}
@@ -170,7 +180,7 @@
        itself. The name stays hidden while the next song loads, so it gives nothing away. -->
   <div
     class={cn(
-      "absolute inset-x-0 top-0 z-20 pr-52 [text-shadow:0_2px_10px_rgba(0,0,0,0.5)] md:pr-60",
+      "absolute inset-x-0 top-0 z-20 pr-64 [text-shadow:0_2px_10px_rgba(0,0,0,0.5)] md:pr-72 stage-light:[text-shadow:none]",
       festive ? "pt-10 pl-10 md:pl-14" : "pt-6 pl-6 md:pl-10"
     )}
   >
@@ -183,10 +193,14 @@
       {#if !video}
         {#key title}
           <div in:fade={{ duration: 500 }}>
-            <p class="m-0 truncate font-serif text-xl text-white md:text-2xl" style={fontStyle}>
+            <p class="m-0 truncate font-serif text-xl text-stage-ink md:text-2xl" style={fontStyle}>
               {title}
             </p>
-            {#if subtitle}<p class="m-0 truncate text-base text-white/60">{subtitle}</p>{/if}
+            {#if subtitle}<p
+                class="m-0 truncate text-base text-stage-ink/60 stage-light:text-stage-ink/75"
+              >
+                {subtitle}
+              </p>{/if}
           </div>
         {/key}
       {/if}
@@ -213,10 +227,10 @@
       {#each screenLines as line, slot (slot)}
         <div
           class={cn(
-            "grid min-h-[2.5em] w-full max-w-5xl font-serif text-5xl leading-tight font-bold md:text-7xl",
+            "grid min-h-[2.5em] w-full font-serif leading-tight font-bold",
             slot === 0 ? "items-end" : "items-start"
           )}
-          style={fontStyle}
+          style="{fontStyle} font-size: {textSize.pixels}px;"
         >
           <!-- An each, so a line on its way out keeps its own key for the crossfade
                instead of picking up the key of the line replacing it. -->
@@ -233,7 +247,7 @@
             >
               {#if countdown && countdown.toLine === shown.lineIndex}
                 <span
-                  class="absolute -top-8 left-1/2 h-2 w-56 -translate-x-1/2 overflow-hidden rounded-full bg-white/15 md:-top-10 md:w-80"
+                  class="absolute -top-8 left-1/2 h-2 w-56 -translate-x-1/2 overflow-hidden rounded-full bg-stage-ink/15 md:-top-10 md:w-80"
                   out:fade={{ duration: 300 }}
                 >
                   <span
@@ -242,7 +256,7 @@
                       "block h-full w-0 rounded-full",
                       festive
                         ? "bg-[repeating-linear-gradient(45deg,#ef4444_0_10px,#fff_10px_20px)]"
-                        : "bg-gradient-to-r from-fuchsia-400 to-violet-400 shadow-[0_0_20px_rgba(192,132,252,0.7)]"
+                        : "bg-gradient-to-r from-fuchsia-400 to-violet-400 shadow-[0_0_20px_rgba(192,132,252,0.7)] stage-light:from-fuchsia-700 stage-light:to-violet-700 stage-light:shadow-none"
                     )}
                   ></span>
                 </span>

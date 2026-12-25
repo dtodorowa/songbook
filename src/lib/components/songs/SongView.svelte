@@ -15,6 +15,7 @@
   import DeleteSongDialog from "$lib/components/songs/DeleteSongDialog.svelte";
   import PlayingInfo from "$lib/components/songs/PlayingInfo.svelte";
   import { deleteSong, markPlayed, setKaraokeFont, SONGS_DEPENDENCY } from "$lib/db/songs";
+  import { provideKaraokeTextSize } from "$lib/stores/karaokeTextSize.svelte";
   import { createSingAlong } from "$lib/stores/singAlong.svelte";
   import type { KaraokeFontChoice } from "$lib/data/karaoke-font";
   import type { Song } from "$lib/data/song";
@@ -32,6 +33,8 @@
     onKaraokeExit?: () => void;
   };
   let { song, startInKaraoke = false, onKaraokeExit }: Props = $props();
+
+  provideKaraokeTextSize({ key: () => song.id, songs: () => [song] });
 
   const songPlace = useSongPlace();
   const openingSeconds = untrack(() => songPlace.recall(song.youtubeId).seconds);

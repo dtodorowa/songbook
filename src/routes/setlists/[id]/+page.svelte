@@ -46,6 +46,7 @@
   import { DEFAULT_PARTY_CUES } from "$lib/data/party-cues";
   import { DEFAULT_START_SCREEN } from "$lib/data/start-screen";
   import { DEFAULT_OPENING, DEFAULT_TRANSITION, SILENT_OPENING } from "$lib/data/transition";
+  import { provideKaraokeTextSize } from "$lib/stores/karaokeTextSize.svelte";
   import { songAudioState } from "$lib/stores/songAudio.svelte";
   import { videoLengthsState } from "$lib/stores/videoLengths.svelte";
   import { cn } from "$lib/utils";
@@ -83,6 +84,11 @@
 
   const setlist = $derived(data.setlist);
   const entries = $derived(setlistEntries(setlist.songIds, data.songs, setlist.ranges));
+  provideKaraokeTextSize({
+    key: () => setlist.id,
+    songs: () => entries.map((entry) => entry.song),
+    isSetlist: true,
+  });
   const entryKeys = $derived(entries.map((entry) => entry.key));
   const startScreen = $derived(knownStartScreen(setlist.startScreen ?? DEFAULT_START_SCREEN));
   const partyCues = $derived(setlist.partyCues ?? DEFAULT_PARTY_CUES);
